@@ -1,0 +1,302 @@
+﻿# -*- coding: utf-8 -*-
+"""원본 CSV -> schools.csv + year/2026.csv + year/2027.csv + year/index.json"""
+import csv, io, os, re, json, sys
+sys.stdout.reconfigure(encoding='utf-8')
+
+ROOT = r'C:\Users\USER\Desktop\daegu-school-map'
+SRC = os.path.join(ROOT, r'data\대구초등학교_데이터_좌표완료.csv')
+DATA = os.path.join(ROOT, 'data')
+YEAR = os.path.join(DATA, 'year')
+SCRATCH = (r'C:\Users\USER\AppData\Local\Temp\claude\cf98ffb255e3f4c0'
+           r'\1d36241a-8d6d-4168-887d-6de657aa8884\scratchpad')
+
+plan = json.load(io.open(os.path.join(SCRATCH, 'plan2027.json'), encoding='utf-8'))
+movein = {x['school_name']: x for x in
+          json.load(io.open(os.path.join(SCRATCH, 'movein.json'), encoding='utf-8'))}
+
+rows = list(csv.DictReader(io.open(SRC, encoding='utf-8-sig')))
+assert len(rows) == 233, len(rows)
+
+ID_COLS = ['school_code', 'school_name', 'district', 'address',
+           'latitude', 'longitude']
+YEAR_COLS = [
+    'school_code', 'grade_class',
+    'class_regular', 'class_special', 'class_total', 'class_special_now',
+    'class_g1', 'class_g2', 'class_g3', 'class_g4', 'class_g5', 'class_g6',
+    'student_g1', 'student_g2', 'student_g3', 'student_g4', 'student_g5',
+    'student_g6', 'student_total', 'head_teacher',
+    'research_topic', 'research_from', 'research_to',
+    'ib_stage', 'ib_from',
+    'future_from', 'future_to', 'future_basis',
+    'quota', 'manggi', 'movein',
+    'movein_health', 'movein_nutrition', 'movein_library', 'movein_counsel',
+    'merged',
+]
+
+
+def s(v):
+    if v is None:
+        return ''
+    return str(v).strip()
+
+
+def i(v):
+    v = s(v)
+    return int(v) if re.fullmatch(r'-?\d+', v) else None
+
+
+def has_v(v):
+    return s(v) != ''
+
+
+# ── 원본 열이 하나도 빠지지 않는지 먼저 센다 ──────────────────────────
+src_cols = set(rows[0].keys())
+derived = {'research_year', 'research_total_years',
+           'future_year', 'future_total_years'}   # 연도로 바뀌는 열
+covered = set(ID_COLS) | (set(YEAR_COLS) - {
+    'research_from', 'research_to', 'ib_from',
+    'future_from', 'future_to', 'future_basis',
+    'quota', 'manggi', 'movein', 'movein_health', 'movein_nutrition',
+    'movein_library', 'movein_counsel', 'merged'}) | derived
+missing = src_cols - covered
+print('원본 열 %d개 / 옮기지 않은 열: %s' % (len(src_cols), missing or '없음'))
+assert not missing, missing
+
+# ── schools.csv ─────────────────────────────────────────────────────
+os.makedirs(YEAR, exist_ok=True)
+with io.open(os.path.join(DATA, 'schools.csv'), 'w', encoding='utf-8',
+             newline='') as f:
+    w = csv.DictWriter(f, ID_COLS)
+    w.writeheader()
+    for r in rows:
+        w.writerow({c: s(r[c]) for c in ID_COLS})
+print('schools.csv  %d행' % len(rows))
+
+# ── year/2026.csv — 연차를 연도로 바꾼다 ────────────────────────────
+Y26 = 2026
+y2026 = []
+for r in rows:
+    o = {c: '' for c in YEAR_COLS}
+    o['school_code'] = s(r['school_code'])
+    for c in ('grade_class', 'class_regular', 'class_special', 'class_total',
+              'class_special_now', 'student_total', 'head_teacher',
+              'research_topic', 'ib_stage'):
+        o[c] = s(r[c])
+    for g in range(1, 7):
+        o['class_g%d' % g] = s(r['class_g%d' % g])
+        o['student_g%d' % g] = s(r['student_g%d' % g])
+
+    ry, rt = i(r['research_year']), i(r['research_total_years'])
+    if o['research_topic'] and ry and rt:
+        o['research_from'] = Y26 - ry + 1
+        o['research_to'] = Y26 - ry + rt
+
+    fy, ft = i(r['future_year']), i(r['future_total_years'])
+    if fy and ft:
+        o['future_from'] = Y26 - fy + 1
+        o['future_to'] = Y26 - fy + ft
+        o['future_basis'] = '지정'
+    y2026.append(o)
+
+
+def write_year(path, data):
+    with io.open(path, 'w', encoding='utf-8', newline='') as f:
+        w = csv.DictWriter(f, YEAR_COLS)
+        w.writeheader()
+        for o in data:
+            w.writerow(o)
+
+
+write_year(os.path.join(YEAR, '2026.csv'), y2026)
+print('year/2026.csv  %d행' % len(y2026))
+
+# ── year/2027.csv ───────────────────────────────────────────────────
+Y27 = 2027
+by_code = {s(r['school_code']): r for r in rows}
+code_of = {s(r['school_name']): s(r['school_code']) for r in rows}
+y26_by_code = {o['school_code']: o for o in y2026}
+
+FUTURE_NEW = ['경동초', '신월초', '남도초', '신흥초', '남산초', '용계초',
+              '대청초', '용전초', '동문초', '입석초', '범어초', '장산초']
+IB_NEW5 = ['군위초', '테크노초', '삼덕초', '삼영초', '영선초']
+ZERO4 = ['대구구암초등학교', '대구대남초등학교',
+         '대구진천초등학교', '서대구초등학교']
+MERGED = '대구장성초등학교'
+
+name_idx = {re.sub(r'\s+', '', re.sub(r'\(.*?\)', '', s(r['school_name']))): r
+            for r in rows}
+
+
+def by_short(short):
+    for g in (short + '등학교', '대구' + short + '등학교'):
+        if g in name_idx:
+            return name_idx[g]
+    return None
+
+
+future_new_codes = {s(by_short(n)['school_code']) for n in FUTURE_NEW}
+ib5_codes = {s(by_short(n)['school_code']) for n in IB_NEW5}
+# IB 월드학교 가운데 공립만 (국립 2곳 제외)
+world_codes = {s(r['school_code']) for r in rows
+               if s(r['ib_stage']) == '월드' and '(국립)' not in r['school_name']}
+
+y2027 = []
+stat = {'급지': 0, '연구계속': 0, '미래계속': 0, '미래신규': 0,
+        'IB월드미래': 0, '전입': 0, '자료없음': 0, '0명': 0}
+for r in rows:
+    code = s(r['school_code'])
+    name = s(r['school_name'])
+    prev = y26_by_code[code]
+    o = {c: '' for c in YEAR_COLS}
+    o['school_code'] = code
+
+    # 급지 — 2027 공문 그대로. 학급·학생·보직은 2027 공시 전이라 비워 둔다
+    g27 = plan['grade'].get(name)
+    if g27:
+        o['grade_class'] = g27
+        stat['급지'] += 1
+
+    # 연구학교 — 기간이 끝나는 곳도 그대로 옮긴다.
+    # 2027 지정 발표 전까지는 끝났는지 이어지는지 가를 수 없다.
+    if prev['research_topic']:
+        o['research_topic'] = prev['research_topic']
+        o['research_from'] = prev['research_from']
+        o['research_to'] = prev['research_to']
+        stat['연구계속'] += 1
+
+    # IB — 단계는 유지, 공문 5곳만 시작 연도를 적는다
+    o['ib_stage'] = prev['ib_stage']
+    if code in ib5_codes:
+        o['ib_from'] = Y27
+
+    # 미래학교 — ① 이어짐 ② 2027 신규 지정 ③ IB 월드학교 자격
+    #
+    # 지정 기간이 2026에 끝나는 곳도 그대로 옮긴다. 거의 대부분 재지정되기
+    # 때문이다. 재지정 발표가 나면 그때 기간을 고쳐 적는다.
+    # (연구학교는 다르다 — 기간이 끝나면 그냥 끝이라 옮기지 않는다)
+    if has_v(prev['future_basis']):
+        o['future_from'] = prev['future_from']
+        o['future_to'] = prev['future_to']
+        o['future_basis'] = '지정'
+        stat['미래계속'] += 1
+    elif code in future_new_codes:
+        o['future_from'], o['future_to'] = Y27, 2031
+        o['future_basis'] = '지정'
+        stat['미래신규'] += 1
+    elif code in ib5_codes:
+        # 공문이 2027.3.1.부터 미래학교라고 이름을 적은 5곳.
+        # 공문이 가장 센 근거라 연구학교 여부를 따지지 않는다.
+        o['future_basis'] = 'IB월드'
+        o['future_from'] = Y27
+        stat['IB월드미래'] += 1
+    elif code in world_codes and not o['research_topic']:
+        # 공문에 없는 월드학교는 연구학교를 겸하면 미래학교 점수가
+        # 중복 지급되지 않으므로 붙이지 않는다.
+        o['future_basis'] = 'IB월드'
+        stat['IB월드미래'] += 1
+
+    # 전입 가능 인원
+    if name == MERGED:
+        o['merged'] = Y27
+    elif name in movein:
+        m = movein[name]
+        o['quota'] = m['jeongwon']
+        o['manggi'] = m['manggi']
+        o['movein'] = m['movein']
+        o['movein_health'] = m['etc']['보건']
+        o['movein_nutrition'] = m['etc']['영양']
+        o['movein_library'] = m['etc']['사서']
+        o['movein_counsel'] = m['etc']['상담']
+        stat['전입'] += 1
+        if m['movein'] == 0:
+            stat['0명'] += 1
+    elif name in ZERO4:
+        o['movein'] = 0
+        stat['0명'] += 1
+    else:
+        stat['자료없음'] += 1          # 국립·사립 6 + 캠퍼스 2
+
+    y2027.append(o)
+
+write_year(os.path.join(YEAR, '2027.csv'), y2027)
+print('year/2027.csv  %d행' % len(y2027))
+print('  ', stat)
+
+# 기준일은 화면 왼쪽 아래에 뜨고, CSV 캐시를 터는 꼬리표로도 쓰인다.
+# 자료를 새로 만든 날로 적는다.
+import datetime
+now = datetime.datetime.now()
+json.dump({'latest': 2027, 'years': [2027, 2026],
+           # updated는 화면에 보이는 기준일, rev는 캐시를 터는 꼬리표다.
+           # 같은 날 다시 만들어도 rev가 바뀌어야 브라우저가 새 파일을 받는다.
+           'updated': now.strftime('%Y.%m.%d'),
+           'rev': now.strftime('%Y%m%d%H%M')},
+          io.open(os.path.join(YEAR, 'index.json'), 'w', encoding='utf-8'),
+          ensure_ascii=False, indent=1)
+
+# ── 검증 ────────────────────────────────────────────────────────────
+print('\n===== 검증 =====')
+ok = True
+
+
+def chk(label, cond, detail=''):
+    global ok
+    print(('  OK   ' if cond else '  실패 ') + label + ('  ' + detail if detail else ''))
+    ok = ok and cond
+
+
+chk('schools.csv 233행', len(rows) == 233)
+chk('2026 233행', len(y2026) == 233)
+chk('2027 233행', len(y2027) == 233)
+chk('학교코드 중복 없음', len({o['school_code'] for o in y2027}) == 233)
+
+# 2026 연차->연도 역산이 원본과 맞는가
+bad = []
+for r in rows:
+    o = y26_by_code[s(r['school_code'])]
+    fy, ft = i(r['future_year']), i(r['future_total_years'])
+    if fy and ft:
+        if i(o['future_to']) - i(o['future_from']) + 1 != ft:
+            bad.append(r['school_name'])
+chk('2026 미래학교 기간 길이 = 총 지정연수', not bad, str(bad[:3]))
+
+chk('2027 급지 224곳', stat['급지'] == 224, '실제 %d' % stat['급지'])
+chk('2027 미래학교 53+12+8=73',
+    stat['미래계속'] + stat['미래신규'] + stat['IB월드미래'] == 73,
+    '계속%d 신규%d IB%d' % (stat['미래계속'], stat['미래신규'], stat['IB월드미래']))
+chk('2026 미래학교 53곳이 모두 2027로 넘어감',
+    stat['미래계속'] == sum(1 for o in y2026 if str(o['future_basis']).strip()),
+    '넘어간 수 %d' % stat['미래계속'])
+chk('공문에 없는 IB월드 자격에는 연구학교가 섞이지 않음',
+    not [o for o in y2027
+         if str(o['future_basis']).strip() == 'IB월드'
+         and str(o['research_topic']).strip()
+         and o['school_code'] not in ib5_codes])
+chk('공문의 IB월드 5곳은 모두 미래학교 2027~',
+    all(any(o['school_code'] == c and str(o['future_basis']).strip() == 'IB월드'
+            and str(o['future_from']).strip() == str(Y27) for o in y2027)
+        for c in ib5_codes))
+chk('2027 연구학교 44곳',
+    stat['연구계속'] == 44, '실제 %d' % stat['연구계속'])
+chk('전입가능 자료 220곳', stat['전입'] == 220, '실제 %d' % stat['전입'])
+chk('전입가능 0명 19곳', stat['0명'] == 19, '실제 %d' % stat['0명'])
+chk('자료없음 8곳', stat['자료없음'] == 8, '실제 %d' % stat['자료없음'])
+
+merged_row = next(o for o in y2027 if o['school_code'] == code_of[MERGED])
+chk('장성초 merged=2027', str(merged_row['merged']) == '2027')
+chk('장성초 전입 비어 있음', merged_row['movein'] == '')
+
+# 샘플 두 곳을 눈으로
+for nm in ('대구테크노초등학교', '대구논공초등학교'):
+    c = code_of[nm]
+    a, b = y26_by_code[c], next(o for o in y2027 if o['school_code'] == c)
+    print('\n  [%s]' % nm)
+    print('    2026 급지 %s · 연구 %s~%s · 미래 %s~%s(%s) · IB %s'
+          % (a['grade_class'], a['research_from'], a['research_to'],
+             a['future_from'], a['future_to'], a['future_basis'], a['ib_stage']))
+    print('    2027 급지 %s · 연구 %s~%s · 미래 %s~%s(%s) · IB %s(%s) · 전입 %s'
+          % (b['grade_class'], b['research_from'], b['research_to'],
+             b['future_from'], b['future_to'], b['future_basis'],
+             b['ib_stage'], b['ib_from'], b['movein']))
+
+print('\n전체:', 'OK' if ok else '실패 있음')
