@@ -284,11 +284,14 @@ body {
 /* 전입 인원·우리집·급지 세 칸은 높이를 맞춘다(--row-h). 나란히 쌓이는
    칸들이라 높이가 제각각이면 줄이 어긋나 보인다. */
 .stat {
-    padding: 10px; text-align: center; min-height: var(--row-h);
+    padding: 10px 4px; text-align: center; min-height: var(--row-h);
     display: flex; flex-direction: column; align-items: center; justify-content: center;
 }
 .stat + .stat { border-left: 1px solid var(--line-soft); }
-.stat .k { font-size: 12.5px; color: var(--text-3); font-weight: 500; }
+/* '2026 총 학급(특수)'는 좁은 폰에서 두 줄로 갈린다. 제목이 두 줄이 되면
+   세 칸의 숫자 높이가 어긋나 보이므로 한 줄로 묶는다. */
+.stat .k { font-size: 12.5px; color: var(--text-3); font-weight: 500;
+           white-space: nowrap; }
 .stat .v { margin-top: 3px; font-size: 22px; font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .stat .v u { text-decoration: none; font-size: 13px; font-weight: 500; color: var(--text-3); margin-left: 1px; }
 
