@@ -1,4 +1,4 @@
-/* ══════════════════════════════════════════════════════════════
+﻿/* ══════════════════════════════════════════════════════════════
    학교어디 — 대구 초등학교 지도
    색·둥글기·여백은 여기 변수로 모아둔다. 색을 바꿀 일이 생기면
    :root 값만 고치면 화면 전체가 따라온다.
@@ -41,7 +41,7 @@ body {
     left: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 32px);
     padding: 3px 8px; border-radius: 7px;
     background: rgba(255,255,255,.8);
-    color: var(--text-3); font-size: 10.5px; font-weight: 600;
+    color: var(--text-3); font-size: 12px; font-weight: 600;
     letter-spacing: -.02em; pointer-events: none;
 }
 #dataStamp:empty { display: none; }
@@ -96,7 +96,7 @@ body {
 #filterBtn .cnt {
     display: inline-flex; align-items: center; justify-content: center;
     min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
-    background: var(--accent); color: var(--accent-on); font-size: 11px; font-weight: 700;
+    background: var(--accent); color: var(--accent-on); font-size: 12.5px; font-weight: 700;
 }
 /* 배지는 진한 강조색 그대로 둔다. 조건이 걸려 있다는 신호는 또렷해야 한다. */
 
@@ -117,7 +117,7 @@ body {
 #searchlist button:hover { background: var(--chip-bg); }
 #searchlist button i { flex: 0 0 auto; width: 5px; height: 22px; border-radius: 2px; }
 #searchlist button em {
-    margin-left: auto; font-style: normal; font-size: 12px;
+    margin-left: auto; font-style: normal; font-size: 13px;
     color: var(--text-3); font-weight: 500; font-variant-numeric: tabular-nums;
 }
 #searchlist .empty { padding: 14px 12px; font-size: 13px; color: var(--text-3); }
@@ -131,7 +131,7 @@ body {
 }
 #filterpanel.show { display: block; }
 .fgroup + .fgroup { margin-top: 18px; }
-.fgroup > h4 { margin: 0 0 9px; font-size: 12.5px; font-weight: 600; color: var(--text-3); }
+.fgroup > h4 { margin: 0 0 9px; font-size: 13.5px; font-weight: 600; color: var(--text-3); }
 .fchips { display: flex; flex-wrap: wrap; gap: 6px; }
 .fchip {
     display: inline-flex; align-items: center; gap: 5px;
@@ -178,7 +178,7 @@ body {
     flex: 0 0 auto; font-size: 15px; font-weight: 700;
     font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--accent-ink);
 }
-.fnote { margin: 6px 0 0; font-size: 11.5px; color: var(--text-3); line-height: 1.5; }
+.fnote { margin: 6px 0 0; font-size: 12.5px; color: var(--text-3); line-height: 1.5; }
 .factions { display: flex; gap: 8px; margin-top: 18px; }
 .factions button { height: 44px; border-radius: var(--r-btn); font: 600 14px/1 inherit; cursor: pointer; }
 .factions .reset { flex: 0 0 90px; border: 1px solid var(--line); background: var(--surface); color: var(--text-2); }
@@ -191,7 +191,7 @@ body {
     border: 3px solid #fff; box-shadow: 0 3px 12px rgba(26,26,23,.30);
     font-family: inherit; letter-spacing: -.02em;
 }
-.cluster .cl-name { font-size: 12px; font-weight: 600; line-height: 1.1; opacity: .92; }
+.cluster .cl-name { font-size: 13px; font-weight: 600; line-height: 1.1; opacity: .92; }
 .cluster .cl-num { font-size: 16px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
 @keyframes markerFadeIn { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: scale(1); } }
 .marker-fade { animation: markerFadeIn .22s ease-out; }
@@ -247,7 +247,7 @@ body {
 .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: var(--gap); }
 .badge {
     display: inline-flex; align-items: center; height: 26px; padding: 0 10px;
-    border-radius: var(--r-badge); font: 600 12px/1 inherit;
+    border-radius: var(--r-badge); font: 600 13px/1 inherit;
     background: var(--chip-bg); color: var(--text-2);
 }
 .badge.key { background: var(--accent-soft); color: var(--accent-ink); }
@@ -268,12 +268,12 @@ body {
 .commute .txt b { display: block; font-size: 15.5px; font-weight: 700; letter-spacing: -.02em; }
 /* keep-all이 없으면 한글이 단어 가운데서 잘려, '있어요.'의 '요.'만
    다음 줄로 떨어진다. 낱말 단위로만 넘기게 한다. */
-.commute .txt span { display: block; font-size: 12px; color: var(--text-3);
+.commute .txt span { display: block; font-size: 13px; color: var(--text-3);
                      margin-top: 4px; line-height: 1.45; word-break: keep-all; }
 .commute .set {
     flex: 0 0 auto; border: 0; background: var(--chip-bg); color: var(--text-2);
     height: 34px; padding: 0 14px; border-radius: 999px;
-    font: 600 12.5px/1 inherit; cursor: pointer;
+    font: 600 13.5px/1 inherit; cursor: pointer;
 }
 
 .stats {
@@ -288,9 +288,9 @@ body {
     display: flex; flex-direction: column; align-items: center; justify-content: center;
 }
 .stat + .stat { border-left: 1px solid var(--line-soft); }
-.stat .k { font-size: 11.5px; color: var(--text-3); font-weight: 500; }
+.stat .k { font-size: 12.5px; color: var(--text-3); font-weight: 500; }
 .stat .v { margin-top: 3px; font-size: 22px; font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
-.stat .v u { text-decoration: none; font-size: 12px; font-weight: 500; color: var(--text-3); margin-left: 1px; }
+.stat .v u { text-decoration: none; font-size: 13px; font-weight: 500; color: var(--text-3); margin-left: 1px; }
 
 /* 학년별 표 — 어느 학년이 한 학급뿐인지, 한 반에 몇 명인지 훑어보는 표다.
    숫자는 자릿수를 맞춰 세로로 비교되게 한다. */
@@ -305,7 +305,7 @@ body {
 }
 .grades th:first-child, .grades td:first-child { text-align: left; }
 .grades thead th {
-    font-size: 11.5px; font-weight: 600; color: var(--text-3);
+    font-size: 12.5px; font-weight: 600; color: var(--text-3);
     padding-top: 13px; padding-bottom: 9px;
 }
 .grades tbody td { color: var(--text); font-weight: 500; }
@@ -320,7 +320,7 @@ body {
     border-radius: 10px; padding: 9px 12px;
     font-size: 13px; font-weight: 700; margin-bottom: 10px;
 }
-.merge-band em { display: block; font-style: normal; font-size: 11px;
+.merge-band em { display: block; font-style: normal; font-size: 12.5px;
                  font-weight: 500; opacity: .92; margin-top: 2px; }
 
 /* ── 전입 가능 인원 ───────────────────────────────────────────────
@@ -335,8 +335,8 @@ body {
 .movein.zero { background: #F2EFEC; border: 1px solid #E2DBD3; }
 .movein.none { background: #F8F6F4; border: 1px dashed #DCD5CC; }
 .movein.merge{ background: #F4F2F0; border: 1px solid #C6C0B6; }
-.movein .lab { flex: 1; font-size: 12.5px; font-weight: 700; color: var(--text); }
-.movein .lab em { display: block; font-style: normal; font-size: 10.5px;
+.movein .lab { flex: 1; font-size: 13.5px; font-weight: 700; color: var(--text); }
+.movein .lab em { display: block; font-style: normal; font-size: 12px;
                   color: var(--text-3); font-weight: 500; margin-top: 3px;
                   line-height: 1.45; }
 .movein .num { font-size: 28px; font-weight: 800; letter-spacing: -.04em;
@@ -356,7 +356,7 @@ body {
     background: var(--surface); border-radius: var(--r-card);
     box-shadow: var(--card-shadow); padding: 4px 16px 12px;
 }
-.history .hcap { font-size: 11.5px; color: var(--text-3); font-weight: 600;
+.history .hcap { font-size: 12.5px; color: var(--text-3); font-weight: 600;
                  padding: 11px 0 3px; }
 .history .hrow { display: flex; gap: 12px; align-items: flex-start;
                  padding: 9px 0; border-top: 1px solid var(--line-soft); }
@@ -364,7 +364,7 @@ body {
                letter-spacing: -.02em; color: var(--text-2); padding-top: 2px; }
 .history .hy.now { color: var(--accent); }
 .history .hb { flex: 1; display: flex; flex-wrap: wrap; gap: 4px; }
-.history .tag { font-size: 11px; font-weight: 600; padding: 3px 8px;
+.history .tag { font-size: 12.5px; font-weight: 600; padding: 3px 8px;
                 border-radius: 99px; background: var(--chip-bg, #F1EDE8);
                 color: var(--text-2); white-space: nowrap; }
 .history .tag.on   { background: var(--accent-soft); color: var(--accent-ink); }
@@ -383,7 +383,7 @@ body {
 .rows .k { flex: 0 0 74px; font-size: 13px; color: var(--text); font-weight: 500; }
 .rows .v { flex: 1; font-size: 13.5px; font-weight: 500; letter-spacing: -.01em; }
 .rows .v.off { color: var(--text-3); font-weight: 400; }
-.rows .v small { font-size: 11.5px; color: var(--text-3); font-weight: 500; margin-left: 4px; }
+.rows .v small { font-size: 12.5px; color: var(--text-3); font-weight: 500; margin-left: 4px; }
 
 .route { display: flex; gap: 8px; margin-top: 8px; }
 .route button {
@@ -395,7 +395,7 @@ body {
 .route button:active { transform: scale(.975); }
 .route .primary { border: 0; background: var(--accent); color: var(--accent-on); }
 .route .ghost { border: 1px solid var(--line); background: var(--surface); color: var(--text); }
-.route-cap { margin: 8px 0 0; font-size: 11px; color: var(--text-3); text-align: center; }
+.route-cap { margin: 8px 0 0; font-size: 12.5px; color: var(--text-3); text-align: center; }
 
 /* ─── 우리집 ───────────────────────────────────────────────── */
 #homeBtn {
