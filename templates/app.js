@@ -1055,7 +1055,7 @@ function fillHistory(s) {
                '<div class="hb">' + out + '</div></div>';
     }
 
-    box.innerHTML = '<div class="hcap">지난 자료</div>' + line(YEAR_PREV, a);
+    box.innerHTML = '<div class="hcap">연혁</div>' + line(YEAR_PREV, a);
     box.hidden = false;
 }
 
