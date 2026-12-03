@@ -32,6 +32,18 @@ body {
    position에 기대어 크기를 잡으면 높이가 0으로 무너지므로 직접 지정한다. */
 #map { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
 
+/* 자료 기준일. 늘 떠 있지만 읽을 일은 드물어서, 지도를 가리지 않도록
+   테두리도 그림자도 없이 글자만 둔다. 흰 그림자로 지도 위에서 읽히게 한다. */
+#dataStamp {
+    position: fixed; z-index: 880;
+    left: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 32px);
+    padding: 3px 8px; border-radius: 7px;
+    background: rgba(255,255,255,.8);
+    color: var(--text-3); font-size: 10.5px; font-weight: 600;
+    letter-spacing: -.02em; pointer-events: none;
+}
+#dataStamp:empty { display: none; }
+
 /* ─── 상단 검색·필터 ────────────────────────────────────────── */
 #topbar {
     position: absolute; z-index: 900;
@@ -185,7 +197,7 @@ body {
 
 /* ─── 시트 ─────────────────────────────────────────────────── */
 #scrim {
-    position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 940;
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 940;
     background: rgba(26,26,23,.32); opacity: 0;
     pointer-events: none; transition: opacity .34s ease;
 }
@@ -193,8 +205,11 @@ body {
 
 /* 단계를 두지 않는다. 열면 크게 열리고 닫는 것만 있다.
    위쪽 8%에 지도를 남겨 '지도 위에 떠 있다'는 감각을 유지한다. */
+/* fixed여야 한다. absolute로 두면 닫을 때 아래로 민 만큼 문서가 길어져서,
+   입력칸에 포커스가 가는 등으로 문서가 스크롤되면 닫힌 시트가 딸려 올라온다.
+   (overflow:hidden은 손가락 스크롤만 막고 그런 스크롤은 못 막는다) */
 #sheet {
-    position: absolute; z-index: 950;
+    position: fixed; z-index: 950;
     left: 0; right: 0; bottom: 0; height: 92vh;
     display: flex; flex-direction: column;
     background: var(--sheet-bg);
@@ -237,23 +252,24 @@ body {
 .badge.warm { background: var(--warm-soft); color: var(--warm-ink); }
 
 /* 거리 띠 — 직선거리만 적는다. 어림한 소요시간은 적지 않는다. */
+/* 통근시간은 이 앱의 핵심이라 다른 칸보다 넉넉하게 둔다. */
 .commute {
-    display: flex; align-items: center; gap: 10px; margin-bottom: var(--gap);
-    padding: 14px; border-radius: var(--r-card);
+    display: flex; align-items: center; gap: 12px; margin-bottom: var(--gap);
+    padding: 20px 16px; border-radius: var(--r-card);
     background: var(--surface); box-shadow: var(--card-shadow);
 }
 .commute .ic {
-    flex: 0 0 auto; width: 30px; height: 30px; border-radius: 9px;
+    flex: 0 0 auto; width: 36px; height: 36px; border-radius: 11px;
     background: var(--accent-soft); color: var(--accent-ink);
     display: flex; align-items: center; justify-content: center;
 }
 .commute .txt { flex: 1; min-width: 0; }
-.commute .txt b { display: block; font-size: 14px; font-weight: 600; letter-spacing: -.02em; }
-.commute .txt span { display: block; font-size: 11.5px; color: var(--text-3); margin-top: 2px; line-height: 1.4; }
+.commute .txt b { display: block; font-size: 15.5px; font-weight: 700; letter-spacing: -.02em; }
+.commute .txt span { display: block; font-size: 12px; color: var(--text-3); margin-top: 4px; line-height: 1.45; }
 .commute .set {
     flex: 0 0 auto; border: 0; background: var(--chip-bg); color: var(--text-2);
-    height: 30px; padding: 0 12px; border-radius: 999px;
-    font: 600 12px/1 inherit; cursor: pointer;
+    height: 34px; padding: 0 14px; border-radius: 999px;
+    font: 600 12.5px/1 inherit; cursor: pointer;
 }
 
 .stats {
@@ -286,6 +302,67 @@ body {
 .grades tbody td { color: var(--text); font-weight: 500; }
 .grades tbody tr:last-child td { border-bottom: 0; }
 .grades td.none { color: var(--text-3); font-weight: 400; }
+
+/* ── 통폐합 예정 띠 ───────────────────────────────────────────────
+   학교명보다 먼저 보이게 둔다. 희망해도 갈 수 없는 곳이라
+   아래 내용을 아무리 읽어도 소용이 없기 때문이다. */
+.merge-band {
+    background: #C6C0B6; color: #fff;
+    border-radius: 10px; padding: 9px 12px;
+    font-size: 13px; font-weight: 700; margin-bottom: 10px;
+}
+.merge-band em { display: block; font-style: normal; font-size: 11px;
+                 font-weight: 500; opacity: .92; margin-top: 2px; }
+
+/* ── 전입 가능 인원 ───────────────────────────────────────────────
+   0명과 '자료 없음'을 색으로도 갈라 둔다. 0명은 자리가 없다는 사실이고
+   자료 없음은 우리가 모른다는 뜻이라 같은 모양으로 보이면 안 된다. */
+.movein {
+    display: flex; align-items: center; gap: 12px;
+    border-radius: var(--r-card); padding: 11px 14px;
+    margin-bottom: var(--gap);
+}
+.movein.on   { background: #FFF4EC; border: 1px solid #F3C9AE; }
+.movein.zero { background: #F2EFEC; border: 1px solid #E2DBD3; }
+.movein.none { background: #F8F6F4; border: 1px dashed #DCD5CC; }
+.movein.merge{ background: #F4F2F0; border: 1px solid #C6C0B6; }
+.movein .lab { flex: 1; font-size: 12.5px; font-weight: 700; color: var(--text); }
+.movein .lab em { display: block; font-style: normal; font-size: 10.5px;
+                  color: var(--text-3); font-weight: 500; margin-top: 3px;
+                  line-height: 1.45; }
+.movein .num { font-size: 28px; font-weight: 800; letter-spacing: -.04em;
+               line-height: 1; white-space: nowrap; }
+.movein.on .num   { color: var(--accent-ink); }
+.movein.zero .num { color: var(--text-3); }
+.movein.none .num, .movein.merge .num { font-size: 13px; font-weight: 700;
+                                        color: var(--text-3); }
+.movein .num u { font-size: 13px; text-decoration: none; font-weight: 700;
+                 margin-left: 1px; }
+
+/* ── 연혁 ─────────────────────────────────────────────────────────
+   시트 위쪽은 늘 올해 값만 보여주고, 지난해 값은 여기서 맡는다.
+   그래서 제목에 연도를 박아도 헷갈리지 않는다. */
+.history {
+    margin-bottom: var(--gap);
+    background: var(--surface); border-radius: var(--r-card);
+    box-shadow: var(--card-shadow); padding: 4px 16px 12px;
+}
+.history .hcap { font-size: 11.5px; color: var(--text-3); font-weight: 600;
+                 padding: 11px 0 3px; }
+.history .hrow { display: flex; gap: 12px; align-items: flex-start;
+                 padding: 9px 0; border-top: 1px solid var(--line-soft); }
+.history .hy { flex: 0 0 42px; font-size: 13px; font-weight: 800;
+               letter-spacing: -.02em; color: var(--text-2); padding-top: 2px; }
+.history .hy.now { color: var(--accent); }
+.history .hb { flex: 1; display: flex; flex-wrap: wrap; gap: 4px; }
+.history .tag { font-size: 11px; font-weight: 600; padding: 3px 8px;
+                border-radius: 99px; background: var(--chip-bg, #F1EDE8);
+                color: var(--text-2); white-space: nowrap; }
+.history .tag.on   { background: var(--accent-soft); color: var(--accent-ink); }
+.history .tag.move { background: var(--accent); color: #fff; }
+.history .tag.new  { background: #E6F3ED; color: #2E7D5B; }
+.history .tag.gone { background: #EFECE8; color: var(--text-3);
+                     text-decoration: line-through; }
 
 .rows {
     margin-bottom: var(--gap);

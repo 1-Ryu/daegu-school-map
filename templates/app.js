@@ -1,4 +1,4 @@
-/* ══════════════════════════════════════════════════════════════
+﻿/* ══════════════════════════════════════════════════════════════
    학교어디 — 대구 초등학교 지도
    ══════════════════════════════════════════════════════════════ */
 
@@ -43,13 +43,18 @@ var PIN_W = 36, PIN_H = 44, PIN_TIP = 42;
 var PIN_PATH = 'M6.76 28.68A15.5 15.5 0 1 1 29.24 28.68L18 40.5Z';
 var pinCache = {};
 
-function pinUrl(grade, count, selected) {
-    var key = (grade || '-') + '|' + count + '|' + (selected ? 's' : 'n');
+function pinUrl(grade, count, selected, merged) {
+    var key = (grade || '-') + '|' + count + '|' + (selected ? 's' : 'n') +
+              (merged ? '|m' : '');
     if (pinCache[key]) return pinCache[key];
 
-    var t = toneFor(grade);
+    /* 통폐합 예정교는 급지 색을 쓰지 않는다. 국립·사립과 같은 회색이되
+       한 단계 더 흐리게 해서, 지도를 훑을 때 자연스럽게 뒤로 물러나게 한다.
+       둘은 같은 뜻을 지닌다 — 일반 전보 대상이 아니다. */
+    var t = merged ? toneFor('') : toneFor(grade);
     var svg =
-        '<svg xmlns="http://www.w3.org/2000/svg" width="' + PIN_W + '" height="' + PIN_H + '" viewBox="0 0 36 44">' +
+        '<svg xmlns="http://www.w3.org/2000/svg" width="' + PIN_W + '" height="' + PIN_H + '" viewBox="0 0 36 44"' +
+            (merged ? ' opacity="0.62"' : '') + '>' +
         '<path d="' + PIN_PATH + '" fill="' + t.b + '" ' +
             'stroke="' + (selected ? '#1A1A17' : '#ffffff') + '" ' +
             'stroke-width="' + (selected ? 3 : 2.6) + '" stroke-linejoin="round"/>' +
@@ -61,11 +66,11 @@ function pinUrl(grade, count, selected) {
     return pinCache[key];
 }
 
-function pinIcon(grade, count, selected) {
+function pinIcon(grade, count, selected, merged) {
     var scale = selected ? 1.25 : 1;
     var w = Math.round(PIN_W * scale), h = Math.round(PIN_H * scale);
     return {
-        url: pinUrl(grade, count, selected),
+        url: pinUrl(grade, count, selected, merged),
         size: new naver.maps.Size(w, h),
         scaledSize: new naver.maps.Size(w, h),
         // 좌표를 가리키는 것은 그림의 아래 끝이 아니라 꼬리 끝점이다.
@@ -197,6 +202,10 @@ naver.maps.Event.addListener(map, 'dragstart', function() { showBoundaries(false
 naver.maps.Event.addListener(map, 'zoom_changed', function() { showBoundaries(false); });
 
 /* ── 학교 데이터 ──────────────────────────────────────────────── */
+/* 보여주는 해와 바로 앞 해. year/index.json이 정하므로 코드는 안 고친다. */
+var YEAR_NOW = null;
+var YEAR_PREV = null;
+
 var schoolDataMap = {};
 var allEntries = [];
 var visibleEntries = [];
@@ -208,6 +217,16 @@ var ZOOM_SCHOOL = 13;
 
 function has(v) {
     return v !== null && v !== undefined && String(v).trim() !== '' && String(v) !== '-';
+}
+
+/* 지정 기간을 연도로 적는다. 끝이 없으면 '2027~'로 열어 둔다.
+   한 해짜리는 '2026–2026'이 아니라 '2026'으로 적는다. */
+function span(from, to) {
+    if (!has(from)) return '';
+    var a = String(from).trim();
+    if (!has(to)) return a + '~';
+    var b = String(to).trim();
+    return a === b ? a : a + '–' + b;
 }
 
 function createClusterMarker(position, label, count, color, sizePx, zoomTo) {
@@ -709,7 +728,7 @@ function closeSheet() {
     if (selectedEntry) {
         var e = selectedEntry;
         selectedEntry = null;
-        e.marker.setIcon(pinIcon(e.rawData['grade_class'], e.rawData['class_total'], false));
+        e.marker.setIcon(pinIcon(e.rawData['grade_class'], e.rawData['class_total'], false, has(e.rawData['merged'])));
         e.marker.setZIndex(50);
     }
 }
@@ -759,18 +778,59 @@ function fillSheet(entry) {
     document.getElementById('sName').textContent = name.replace(/\((국립|사립)\)/, '');
     document.getElementById('sAddr').textContent = String(s['address'] || '').trim();
 
+    /* 통폐합 예정교는 학교명보다 먼저 알려야 한다. 희망해도 갈 수 없는 곳이라
+       아래 내용을 아무리 읽어도 소용이 없기 때문이다. */
+    var mergeBand = document.getElementById('sMerge');
+    if (has(s['merged'])) {
+        mergeBand.innerHTML = s['merged'] + ' 통폐합 예정' +
+            '<em>전보 희망 대상이 아닙니다</em>';
+        mergeBand.hidden = false;
+    } else {
+        mergeBand.hidden = true;
+    }
+
     var badges = [];
     if (has(s['district'])) badges.push({ t: s['district'] + '교육지원청', c: '' });
-    if (has(s['grade_class'])) badges.push({ t: s['grade_class'] + '급지', c: 'key' });
+    if (has(s['grade_class'])) {
+        badges.push({ t: YEAR_NOW + ' ' + s['grade_class'] + '급지', c: 'key' });
+    }
     if (name.indexOf('(국립)') > -1) badges.push({ t: '국립', c: '' });
     if (name.indexOf('(사립)') > -1) badges.push({ t: '사립', c: '' });
-    if (has(s['research_topic'])) badges.push({ t: '연구학교', c: 'warm' });
+    /* 뱃지는 '지금 무엇인가'만 짧게 말한다. 기간은 아래 줄과 연혁이 맡는다.
+       대용부설은 연구학교이긴 하나 성격이 달라서 이름 그대로 적는다. */
+    if (has(s['research_topic'])) {
+        var topic = String(s['research_topic']).trim();
+        badges.push({ t: topic === '대용부설' ? '대용부설' : '연구학교', c: 'warm' });
+    }
     if (has(s['ib_stage'])) badges.push({ t: 'IB ' + String(s['ib_stage']).trim() + '학교', c: 'warm' });
-    if (has(s['future_total_years']) || has(s['future_year'])) badges.push({ t: '미래학교', c: 'warm' });
+    if (has(s['future_basis'])) badges.push({ t: '미래학교', c: 'warm' });
 
     document.getElementById('sBadges').innerHTML = badges.map(function(b) {
         return '<span class="badge ' + b.c + '">' + b.t + '</span>';
     }).join('');
+
+    /* 2027.3.1. 전입 가능 인원.
+       0명과 '자료 없음'은 끝까지 가른다. 0명은 자리가 없다는 사실이고
+       자료 없음은 우리가 모른다는 뜻이라, 섞으면 갈 수 있는 학교를
+       못 간다고 알려주는 셈이 된다. */
+    var mv = document.getElementById('sMoveIn');
+    var mvNum = document.getElementById('sMoveInNum');
+    var mvNote = document.getElementById('sMoveInNote');
+    document.getElementById('sMoveInLab').textContent = YEAR_NOW + '.3.1. 전입 가능 인원';
+    if (has(s['merged'])) {
+        mv.className = 'movein merge';
+        mvNum.innerHTML = '해당 없음';
+        mvNote.textContent = '';
+    } else if (has(s['movein'])) {
+        var n = parseInt(s['movein'], 10) || 0;
+        mv.className = 'movein ' + (n > 0 ? 'on' : 'zero');
+        mvNum.innerHTML = n + '<u>명</u>';
+        mvNote.textContent = '교원 수급 상황에 따라 달라질 수 있음';
+    } else {
+        mv.className = 'movein none';
+        mvNum.innerHTML = '자료 없음';
+        mvNote.textContent = '공립 전보 대상이 아닙니다';
+    }
 
     // 직선거리는 적지 않는다. 대구는 강과 산 때문에 직선거리와 실제 경로가
     // 한쪽으로 크게 어긋나서, 학교를 고르는 근거로 쓸 수 없다.
@@ -797,12 +857,18 @@ function fillSheet(entry) {
     var clsSum = cls.reduce(function(a, b) { return a + b; }, 0);
     var head = parseInt(s['head_teacher'], 10);
 
+    /* 어느 해 값인지를 제목 앞에 적는다. 올해 공시가 아직이면 지난해 값을
+       쓰는데, 2026 값을 2027이라고 말하지 않으려는 것이다. */
+    var f = s.__filled || {};
+    var clsYear = f['class_g1'] || f['class_special_now'] || YEAR_NOW;
+    var headYear = f['head_teacher'] || YEAR_NOW;
+
     document.getElementById('sStats').innerHTML =
-        '<div class="stat"><div class="k">급지</div><div class="v">' +
+        '<div class="stat"><div class="k">' + YEAR_NOW + ' 급지</div><div class="v">' +
             (has(s['grade_class']) ? s['grade_class'] : '—') + '</div></div>' +
-        '<div class="stat"><div class="k">총 학급(특수)</div><div class="v">' +
+        '<div class="stat"><div class="k">' + clsYear + ' 총 학급(특수)</div><div class="v">' +
             (clsSum + special) + '<u>학급(' + special + ')</u></div></div>' +
-        '<div class="stat"><div class="k">보직교사</div><div class="v">' +
+        '<div class="stat"><div class="k">' + headYear + ' 보직교사</div><div class="v">' +
             (isFinite(head) ? head : '—') + '<u>명</u></div></div>';
 
     // 소수점이 0이면 떼어낸다. 18.0이 아니라 18로 적는다.
@@ -829,30 +895,119 @@ function fillSheet(entry) {
                '<div class="v' + (on ? '' : ' off') + '">' + (on ? v : '해당 없음') + '</div></div>';
     }
 
+    /* 연차가 아니라 연도로 적는다. '5/5년차'는 내년에도 이어지는지를
+       숨기지만 '2022–2026'은 드러낸다. 전보를 쓰는 교사에게
+       '내년에도 연구학교인가'는 업무량을 가르는 질문이다. */
     var researchVal = s['research_topic'] +
-        (has(s['research_year']) ? '<small>' + s['research_year'] + '/' + s['research_total_years'] + '년차</small>' : '');
-    var futureVal = has(s['future_year'])
-        ? s['future_year'] + '/' + s['future_total_years'] + '년차'
-        : String(s['future_total_years']).trim() + '년';
+        (has(s['research_from']) ? '<small>' + span(s['research_from'], s['research_to']) + '</small>' : '');
+
+    var ibVal = String(s['ib_stage']).trim() + '학교' +
+        (has(s['ib_from']) ? '<small>' + s['ib_from'] + '~</small>' : '');
+
+    var futureVal = (String(s['future_basis']).trim() === 'IB월드'
+            ? 'IB 월드학교 자격' : '지정') +
+        // 시작 연도를 모르는 월드학교는 아무 말도 덧붙이지 않는다.
+        // '미상'이라고 적으면 모른다는 사실만 커 보이고 쓸모는 없다.
+        (has(s['future_from'])
+            ? '<small>' + span(s['future_from'], s['future_to']) + '</small>' : '');
 
     document.getElementById('sRows').innerHTML =
         row('연구학교', has(s['research_topic']), researchVal) +
-        row('IB학교', has(s['ib_stage']), String(s['ib_stage']).trim() + '학교') +
-        row('미래학교', has(s['future_total_years']) || has(s['future_year']), futureVal);
+        row('IB학교', has(s['ib_stage']), ibVal) +
+        row('미래학교', has(s['future_basis']), futureVal);
+
+    fillHistory(s);
 
     var lat = s['latitude'], lng = s['longitude'];
     document.getElementById('routeCar').onclick = function() { openNaverRoute('car', lat, lng, name); };
     document.getElementById('routeBus').onclick = function() { openNaverRoute('public', lat, lng, name); };
 }
 
+/* ── 연혁 ──────────────────────────────────────────────────────
+   해마다 파일이 쌓이므로, 지난해와 올해를 나란히 놓기만 하면 된다.
+   무엇이 끝나고 무엇이 새로 붙었는지는 두 해를 견줘서 그 자리에서 가른다.
+   저장해 두지 않는 이유는 틀릴 수 있는 값을 하나 더 만들지 않기 위해서다. */
+function fillHistory(s) {
+    var box = document.getElementById('sHistory');
+    var prev = s.__prev;
+    if (!prev || !YEAR_PREV) { box.hidden = true; return; }
+
+    /* 그 해 파일에 실제로 들어 있는 값만 쓴다. 지난해 값으로 메운 칸은
+       그 해의 값이 아니므로 그 줄에 적지 않는다. */
+    function classes(row) {
+        var n = 0, any = false;
+        for (var g = 1; g <= 6; g++) {
+            if (has(row['class_g' + g])) any = true;
+            n += parseInt(row['class_g' + g], 10) || 0;
+        }
+        if (!any) return null;
+        return n + (parseInt(row['class_special_now'], 10) || 0);
+    }
+
+    /* 한 해짜리 지정은 기간을 적지 않는다. 줄 앞머리에 이미 그 해가 있어서
+       '2026  연구학교(교육과정) 2026'이 되면 같은 말을 두 번 하는 꼴이다. */
+    function period(from, to) {
+        if (has(from) && has(to) && String(from).trim() === String(to).trim()) return '';
+        return span(from, to);
+    }
+
+    function marks(row, skipClasses) {
+        var m = {};
+        if (has(row['grade_class'])) m.grade = String(row['grade_class']).trim();
+        if (has(row['research_topic'])) {
+            m.research = ('연구학교(' + String(row['research_topic']).trim() + ') ' +
+                          period(row['research_from'], row['research_to'])).trim();
+        }
+        if (has(row['ib_stage'])) m.ib = 'IB ' + String(row['ib_stage']).trim();
+        if (has(row['future_basis'])) {
+            m.future = ('미래학교 ' + period(row['future_from'], row['future_to'])).trim();
+        }
+        if (!skipClasses) {
+            var c = classes(row);
+            if (c !== null) m.cls = c + '학급';
+        }
+        return m;
+    }
+
+    /* 연혁은 지난 해만 싣는다. 올해 값은 바로 위 뱃지·통계·지정 줄에
+       이미 다 있어서, 여기 또 적으면 같은 말을 두 번 하게 된다.
+       게다가 기간이 2026에 끝난 미래학교를 2027 칸에 적으면
+       '2027 · 미래학교 2022–2026'처럼 읽는 사람이 멈칫한다. */
+    var a = marks(prev, false);
+    var now = marks(s, true);
+
+    function tag(t, cls) {
+        return '<span class="tag ' + cls + '">' + t + '</span>';
+    }
+
+    function line(year, m) {
+        var out = '';
+        if (m.grade) {
+            // 올해와 다른 급지였으면 눈에 띄게 둔다
+            var moved = now.grade && now.grade !== m.grade;
+            out += tag(m.grade + '급지', moved ? 'move' : '');
+        }
+        ['research', 'ib', 'future'].forEach(function(k) {
+            if (m[k]) out += tag(m[k], 'on');
+        });
+        if (m.cls) out += tag(m.cls, '');
+        if (!out) out = '<span class="tag">자료 없음</span>';
+        return '<div class="hrow"><div class="hy">' + year + '</div>' +
+               '<div class="hb">' + out + '</div></div>';
+    }
+
+    box.innerHTML = '<div class="hcap">지난 자료</div>' + line(YEAR_PREV, a);
+    box.hidden = false;
+}
+
 function selectSchool(entry) {
     if (selectedEntry && selectedEntry !== entry) {
         var p = selectedEntry;
-        p.marker.setIcon(pinIcon(p.rawData['grade_class'], p.rawData['class_total'], false));
+        p.marker.setIcon(pinIcon(p.rawData['grade_class'], p.rawData['class_total'], false, has(p.rawData['merged'])));
         p.marker.setZIndex(50);
     }
     selectedEntry = entry;
-    entry.marker.setIcon(pinIcon(entry.rawData['grade_class'], entry.rawData['class_total'], true));
+    entry.marker.setIcon(pinIcon(entry.rawData['grade_class'], entry.rawData['class_total'], true, has(entry.rawData['merged'])));
     entry.marker.setZIndex(200);
 
     closePanels();
@@ -864,24 +1019,110 @@ function selectSchool(entry) {
    배포(Vercel)에서는 templates/index.html이 루트로 서빙되어 ../data 상대경로가 어긋난다.
    GitHub raw 절대주소를 쓰면 배포와 로컬 양쪽에서 같은 파일을 바라본다.
    데이터를 수정했을 때는 GitHub에도 올려야 배포본에 반영된다. */
-var csvUrl = "https://raw.githubusercontent.com/1-Ryu/daegu-school-map/refs/heads/main/data/%EB%8C%80%EA%B5%AC%EC%B4%88%EB%93%B1%ED%95%99%EA%B5%90_%EB%8D%B0%EC%9D%B4%ED%84%B0_%EC%A2%8C%ED%91%9C%EC%99%84%EB%A3%8C.csv";
+/* 로컬에서는 아직 GitHub에 없는 파일도 봐야 해서 상대경로를 쓴다.
+   저장소 루트에서 서버를 띄우고 /templates/index.html 로 연다. */
+var LOCAL = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+var BASE = LOCAL
+    ? '../data/'
+    : 'https://raw.githubusercontent.com/1-Ryu/daegu-school-map/refs/heads/main/data/';
 
-Papa.parse(csvUrl, {
-    download: true,
-    header: true,
-    dynamicTyping: true,
-    complete: function(results) {
-        results.data.forEach(function(school) {
-            var lat = school['latitude'];
-            var lng = school['longitude'];
-            var name = school['school_name'];
+/* 올해 파일에 아직 안 들어온 값만 지난해 값으로 메운다.
+   급지·지정·전입가능은 절대 넣지 않는다 — 2027에 끝난 연구학교가
+   2026 값으로 되살아나면 없는 지정을 있다고 말하는 셈이 된다. */
+var FALLBACK_COLS = ['class_regular', 'class_special', 'class_total',
+    'class_special_now', 'student_total', 'head_teacher'];
+for (var _g = 1; _g <= 6; _g++) {
+    FALLBACK_COLS.push('class_g' + _g, 'student_g' + _g);
+}
+
+function parseCsv(url) {
+    return new Promise(function(resolve, reject) {
+        Papa.parse(url, {
+            download: true, header: true, dynamicTyping: true,
+            complete: function(r) { resolve(r.data); },
+            error: reject
+        });
+    });
+}
+
+function blank(v) {
+    return v === '' || v === null || v === undefined;
+}
+
+function indexByCode(rows) {
+    var m = {};
+    rows.forEach(function(r) {
+        var c = r && r['school_code'];
+        if (c !== '' && c !== null && c !== undefined) m[String(c)] = r;
+    });
+    return m;
+}
+
+/* 어떤 해를 보여줄지는 index.json이 정한다.
+   내년에는 2028.csv를 올리고 그 파일의 숫자만 바꾸면 된다. */
+/* index.json은 늘 새로 받는다. 작아서 값이 싸고, 이 파일이 낡으면
+   자료를 갈아도 옛 해가 계속 보인다 — 조용히 틀리는 쪽이라 가장 나쁘다.
+   CSV는 index.json의 updated를 꼬리표로 달아, 기준일이 바뀔 때만 다시 받는다. */
+fetch(BASE + 'year/index.json', { cache: 'no-store' })
+    .then(function(r) { return r.json(); })
+    .then(function(idx) {
+        // rev는 자료를 새로 만들 때마다 바뀐다. 기준일(updated)은 날짜뿐이라
+        // 같은 날 다시 만들면 안 바뀌어서 캐시 꼬리표로 쓸 수 없다.
+        var rev = idx.rev || String(idx.updated || '').replace(/\D/g, '');
+        var bust = rev ? '?v=' + rev : '';
+        var cur = idx.latest;
+        var prev = (idx.years || []).filter(function(y) { return y < cur; })[0];
+        YEAR_NOW = cur;
+        YEAR_PREV = prev || null;
+
+        // 기준일도 index.json이 들고 있다. 자료를 갈 때 그 파일만 고치면 된다.
+        var stamp = document.getElementById('dataStamp');
+        if (stamp && idx.updated) {
+            // 'V. 2026-12-03' — 판올림 표시처럼 짧게
+            stamp.textContent = 'V. ' + String(idx.updated).replace(/\./g, '-');
+        }
+
+        return Promise.all([
+            parseCsv(BASE + 'schools.csv' + bust),
+            parseCsv(BASE + 'year/' + cur + '.csv' + bust),
+            prev ? parseCsv(BASE + 'year/' + prev + '.csv' + bust) : Promise.resolve([])
+        ]);
+    })
+    .then(function(res) {
+        var curByCode = indexByCode(res[1]);
+        var prevByCode = indexByCode(res[2]);
+
+        res[0].forEach(function(base) {
+            var lat = base['latitude'], lng = base['longitude'];
+            var name = base['school_name'];
             if (!lat || !lng || !name) return;
+
+            var code = String(base['school_code']);
+            var cur = curByCode[code], old = prevByCode[code];
+            if (!cur) return;                       // 그 해에 없던 학교
+
+            var school = {};
+            Object.keys(base).forEach(function(k) { school[k] = base[k]; });
+            Object.keys(cur).forEach(function(k) { school[k] = cur[k]; });
+
+            var filled = {};
+            if (old) {
+                FALLBACK_COLS.forEach(function(k) {
+                    if (blank(school[k]) && !blank(old[k])) {
+                        school[k] = old[k];
+                        filled[k] = YEAR_PREV;
+                    }
+                });
+            }
+            school.__filled = filled;
+            school.__prev = old || null;
 
             var marker = new naver.maps.Marker({
                 position: new naver.maps.LatLng(lat, lng),
                 map: null,
-                icon: pinIcon(school['grade_class'], school['class_total'], false),
-                zIndex: 50
+                icon: pinIcon(school['grade_class'], school['class_total'],
+                              false, has(school['merged'])),
+                zIndex: has(school['merged']) ? 40 : 50
             });
 
             var entry = { marker: marker, rawData: school };
@@ -896,11 +1137,10 @@ Papa.parse(csvUrl, {
 
         visibleEntries = allEntries.slice();
         renderMarkers(true);
-    },
-    error: function() {
+    })
+    .catch(function() {
         toast('학교 데이터를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.');
-    }
-});
+    });
 
 /* ── 상단 검색 ────────────────────────────────────────────────── */
 var searchInput = document.getElementById('searchInput');
@@ -1121,7 +1361,8 @@ function applyFilters() {
 
             if (filters.future !== '미설정') {
                 activeCount++;
-                var hasFuture = has(data['future_total_years']) || has(data['future_year']);
+                // 연차 열이 연도 열로 바뀌었다. 지정 여부는 future_basis로 본다
+                var hasFuture = has(data['future_basis']);
                 if ((filters.future === '지정교' && hasFuture) ||
                     (filters.future === '미지정교' && !hasFuture)) passCount++;
             }

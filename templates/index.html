@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
@@ -29,11 +29,14 @@
     <!-- 🌟 디자인(CSS) 파일 연결
          뒤의 v= 숫자는 브라우저가 예전 파일을 계속 쓰지 않게 하려는 표시다.
          style.css나 app.js를 고쳤으면 이 숫자를 함께 올려야 반영된다. -->
-    <link rel="stylesheet" href="style.css?v=21">
+    <link rel="stylesheet" href="style.css?v=35">
 </head>
 <body>
 
 <div id="map"></div>
+
+<!-- 자료 기준일. 해마다 갱신되는 자료라 언제 것인지 보이는 편이 낫다 -->
+<div id="dataStamp"></div>
 
 <div id="topbar">
     <div class="toprow">
@@ -142,7 +145,17 @@
     </div>
 
     <div class="sheet-scroll">
+        <!-- 통폐합 예정교는 학교명보다 먼저 알린다 -->
+        <div class="merge-band" id="sMerge" hidden></div>
+
         <div class="badges" id="sBadges"></div>
+
+        <!-- 전입 가능 인원: 갈 수 있나 → 얼마나 걸리나 → 어떤 학교인가 -->
+        <div class="movein" id="sMoveIn">
+            <div class="lab"><span id="sMoveInLab">전입 가능</span>
+                <em id="sMoveInNote"></em></div>
+            <div class="num" id="sMoveInNum">—</div>
+        </div>
 
         <div class="commute" id="sCommuteBox">
             <div class="ic">
@@ -160,6 +173,9 @@
         <div class="stats" id="sStats"></div>
         <div class="rows" id="sRows"></div>
         <table class="grades" id="sGrades"></table>
+
+        <!-- 연혁: 지난해와 올해를 나란히 놓는다 -->
+        <div class="history" id="sHistory" hidden></div>
 
         <div class="route">
             <button class="primary" id="routeCar">
@@ -180,6 +196,6 @@
 <div id="toast"></div>
 
 <!-- 🌟 작동(JavaScript) 파일 연결 (body 태그 닫기 직전에 넣는 것이 정석입니다) -->
-<script src="app.js?v=21"></script>
+<script src="app.js?v=35"></script>
 </body>
 </html>
