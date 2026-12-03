@@ -385,11 +385,44 @@ naver.maps.Event.addListener(map, 'idle', function() {
 /* 시트를 닫아도 경로선은 남긴다. 폰에서는 시트가 화면을 거의 덮어서,
    닫은 뒤라야 비로소 길을 볼 수 있기 때문이다.
    지도 빈 곳을 누르는 것은 '그만 보겠다'는 뜻이라 그때 지운다. */
+var justPicked = 0;
+
 naver.maps.Event.addListener(map, 'click', function(e) {
     if (pickingHome) { setHome(e.coord); return; }
+    // 아래 탭 받기로 방금 집을 찍었으면, 뒤따라 오는 이 클릭은 흘려보낸다
+    if (Date.now() - justPicked < 600) return;
     closePanels();
     closeSheetByTap();
 });
+
+/* 집을 찍는 동안에는 지도 컨테이너의 탭을 직접 받는다.
+   네이버 지도는 터치 기기로 인식하면 마우스 입력을 흘려보내서, 기기에 따라
+   'click'이 아예 올라오지 않는다. 눌렀는데 아무 일도 안 일어나는 것이
+   가장 나쁘므로, 지도가 주는 좌표를 기다리지 않고 화면 좌표에서 직접 환산한다. */
+(function() {
+    var el = document.getElementById('map');
+    var down = null;
+
+    el.addEventListener('pointerdown', function(e) {
+        down = { x: e.clientX, y: e.clientY, t: Date.now() };
+    }, true);
+
+    el.addEventListener('pointerup', function(e) {
+        var d = down;
+        down = null;
+        if (!pickingHome || !d) return;
+        // 지도를 끌었거나 오래 누른 것은 '여기로 정한다'는 뜻이 아니다
+        if (Math.abs(e.clientX - d.x) + Math.abs(e.clientY - d.y) > 10) return;
+        if (Date.now() - d.t > 700) return;
+
+        var r = el.getBoundingClientRect();
+        var coord = map.getProjection().fromOffsetToCoord(
+            new naver.maps.Point(e.clientX - r.left, e.clientY - r.top));
+        if (!coord) return;
+        justPicked = Date.now();
+        setHome(coord);
+    }, true);
+})();
 
 /* 길게 누르기(longtap)로도 집을 옮길 수 있게 해봤지만, 기기에 따라 지도가
    그 동작을 드래그 시작으로 먹어버려 반응하지 않는다. 되는지 안 되는지
@@ -886,8 +919,11 @@ function fillSheet(entry) {
                     (cls[i] === 0 ? '없음' : cls[i]) + '</td>' +
                 '<td class="' + (a ? '' : 'none') + '">' + (a || '—') + '</td></tr>';
     }
+    // 표의 숫자도 어느 해 공시인지 밝힌다. 통계칸과 같은 규칙이다.
+    var gradeYear = f['class_g1'] || f['student_g1'] || YEAR_NOW;
     document.getElementById('sGrades').innerHTML =
-        '<thead><tr><th>학년</th><th>학급수</th><th>학급당 평균 학생 수</th></tr></thead>' +
+        '<thead><tr><th>학년</th><th>' + gradeYear + ' 학급수</th>' +
+        '<th>' + gradeYear + ' 학급당 평균 학생 수</th></tr></thead>' +
         '<tbody>' + body + '</tbody>';
 
     function row(k, on, v) {
