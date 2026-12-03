@@ -7,3 +7,6 @@ __pycache__/
 # 데이터를 한 번 받아올 때만 쓰는 인증키. 저장소에 올라가면 안 된다.
 .schoolinfo-key
 *.key
+
+# 시안 파일 — 배포 폴더 안에 있어 커밋하면 누구나 볼 수 있다
+templates/preview-*.html
