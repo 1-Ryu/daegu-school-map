@@ -11,6 +11,9 @@ SCRATCH = (r'C:\Users\USER\AppData\Local\Temp\claude\cf98ffb255e3f4c0'
            r'\1d36241a-8d6d-4168-887d-6de657aa8884\scratchpad')
 
 plan = json.load(io.open(os.path.join(SCRATCH, 'plan2027.json'), encoding='utf-8'))
+# 2027 연구학교 신규 지정 (tools/parse_research2027.py가 만든다)
+research_new = json.load(io.open(
+    os.path.join(ROOT, r'tools\research2027.json'), encoding='utf-8'))
 movein = {x['school_name']: x for x in
           json.load(io.open(os.path.join(SCRATCH, 'movein.json'), encoding='utf-8'))}
 
@@ -141,7 +144,7 @@ world_codes = {s(r['school_code']) for r in rows
                if s(r['ib_stage']) == '월드' and '(국립)' not in r['school_name']}
 
 y2027 = []
-stat = {'급지': 0, '연구계속': 0, '미래계속': 0, '미래신규': 0,
+stat = {'급지': 0, '연구계속': 0, '연구신규': 0, '미래계속': 0, '미래신규': 0,
         'IB월드미래': 0, '전입': 0, '자료없음': 0, '0명': 0}
 for r in rows:
     code = s(r['school_code'])
@@ -156,9 +159,17 @@ for r in rows:
         o['grade_class'] = g27
         stat['급지'] += 1
 
-    # 연구학교 — 기간이 끝나는 곳도 그대로 옮긴다.
-    # 2027 지정 발표 전까지는 끝났는지 이어지는지 가를 수 없다.
-    if prev['research_topic']:
+    # 연구학교 — 2027 지정 발표가 났으므로 규칙대로 가른다.
+    # 기간이 끝나면 그냥 종료라 옮기지 않고, 공문의 신규 지정을 더한다.
+    # (발표 전에는 가를 수 없어 끝난 곳도 그대로 옮겼었다)
+    rt = i(prev['research_to'])
+    if code in research_new:
+        n = research_new[code]
+        o['research_topic'] = n['topic']
+        o['research_from'] = n['from']
+        o['research_to'] = n['to']
+        stat['연구신규'] += 1
+    elif prev['research_topic'] and rt and rt >= Y27:
         o['research_topic'] = prev['research_topic']
         o['research_from'] = prev['research_from']
         o['research_to'] = prev['research_to']
@@ -261,8 +272,8 @@ for r in rows:
 chk('2026 미래학교 기간 길이 = 총 지정연수', not bad, str(bad[:3]))
 
 chk('2027 급지 224곳', stat['급지'] == 224, '실제 %d' % stat['급지'])
-chk('2027 미래학교 53+12+8=73',
-    stat['미래계속'] + stat['미래신규'] + stat['IB월드미래'] == 73,
+chk('2027 미래학교 53+12+12=77',
+    stat['미래계속'] + stat['미래신규'] + stat['IB월드미래'] == 77,
     '계속%d 신규%d IB%d' % (stat['미래계속'], stat['미래신규'], stat['IB월드미래']))
 chk('2026 미래학교 53곳이 모두 2027로 넘어감',
     stat['미래계속'] == sum(1 for o in y2026 if str(o['future_basis']).strip()),
@@ -276,8 +287,13 @@ chk('공문의 IB월드 5곳은 모두 미래학교 2027~',
     all(any(o['school_code'] == c and str(o['future_basis']).strip() == 'IB월드'
             and str(o['future_from']).strip() == str(Y27) for o in y2027)
         for c in ib5_codes))
-chk('2027 연구학교 44곳',
-    stat['연구계속'] == 44, '실제 %d' % stat['연구계속'])
+chk('2027 연구학교 35 = 이어짐 25 + 신규 10',
+    stat['연구계속'] + stat['연구신규'] == 35,
+    '이어짐%d 신규%d' % (stat['연구계속'], stat['연구신규']))
+chk('끝난 연구학교는 2027로 넘어오지 않음',
+    not [o for o in y2027
+         if str(o['research_topic']).strip()
+         and i(o['research_to']) and i(o['research_to']) < Y27])
 chk('전입가능 자료 220곳', stat['전입'] == 220, '실제 %d' % stat['전입'])
 chk('전입가능 0명 19곳', stat['0명'] == 19, '실제 %d' % stat['0명'])
 chk('자료없음 8곳', stat['자료없음'] == 8, '실제 %d' % stat['자료없음'])

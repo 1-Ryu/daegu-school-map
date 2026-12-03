@@ -299,16 +299,26 @@ body {
 
 /* 학년별 표 — 어느 학년이 한 학급뿐인지, 한 반에 몇 명인지 훑어보는 표다.
    숫자는 자릿수를 맞춰 세로로 비교되게 한다. */
+/* 어느 해 공시인지는 표 위에 한 번만 적는다. 칸마다 붙이면 좁은 폰에서
+   머리글이 '2026 학급 / 수'처럼 쪼개진다.
+   표 위로 튀어나온 탭 모양으로 두어, 표와 한 덩어리로 읽히게 한다.
+   탭이 왼쪽 위를 덮으므로 표의 그 모서리만 각지게 만든다. */
+.gradescap {
+    display: block; width: fit-content;
+    padding: 8px 16px 7px;
+    background: var(--surface);
+    border-radius: var(--r-card) var(--r-card) 0 0;
+    font-size: 14px; font-weight: 700; color: var(--text-3);
+    letter-spacing: -.01em; line-height: 1;
+}
+.gradescap:empty { display: none; }
+.gradescap:empty + .grades { border-top-left-radius: var(--r-card); }
+
 .grades {
     width: 100%; margin-bottom: var(--gap); border-collapse: collapse;
-    background: var(--surface); border-radius: var(--r-card);
+    background: var(--surface);
+    border-radius: 0 var(--r-card) var(--r-card) var(--r-card);
     box-shadow: var(--card-shadow); overflow: hidden;
-}
-/* 어느 해 공시인지는 표 위에 한 번만 적는다. 칸마다 붙이면 좁은 폰에서
-   머리글이 '2026 학급 / 수'처럼 쪼개진다. */
-.grades caption {
-    caption-side: top; text-align: left; padding: 11px 16px 0;
-    font-size: 13.5px; font-weight: 600; color: var(--text-3);
 }
 .grades th, .grades td {
     padding: 11px 14px; font-size: 16px; text-align: right;

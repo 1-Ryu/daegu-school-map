@@ -10,3 +10,8 @@ __pycache__/
 
 # 시안 파일 — 배포 폴더 안에 있어 커밋하면 누구나 볼 수 있다
 templates/preview-*.html
+
+# 교육청 공문 원본 — 저장소가 public이라 올리지 않는다.
+# 올릴지는 사람이 정한다. tools/README.md 참고.
+data/*.hwpx
+data/*.pdf

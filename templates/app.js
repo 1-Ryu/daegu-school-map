@@ -951,8 +951,8 @@ function fillSheet(entry) {
     /* 표의 숫자도 어느 해 공시인지 밝힌다. 다만 연도를 칸마다 붙이면
        좁은 폰에서 머리글이 쪼개지므로, 표 위에 한 번만 적는다. */
     var gradeYear = f['class_g1'] || f['student_g1'] || YEAR_NOW;
+    document.getElementById('sGradesCap').textContent = gradeYear + ' 공시';
     document.getElementById('sGrades').innerHTML =
-        '<caption>' + gradeYear + ' 공시</caption>' +
         '<thead><tr><th>학년</th><th>학급수</th>' +
         '<th>학급당 평균 학생 수</th></tr></thead>' +
         '<tbody>' + body + '</tbody>';
