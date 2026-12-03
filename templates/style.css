@@ -41,7 +41,7 @@ body {
     left: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 32px);
     padding: 3px 8px; border-radius: 7px;
     background: rgba(255,255,255,.8);
-    color: var(--text-3); font-size: 12px; font-weight: 600;
+    color: var(--text-3); font-size: 15px; font-weight: 600;
     letter-spacing: -.02em; pointer-events: none;
 }
 #dataStamp:empty { display: none; }
@@ -69,7 +69,7 @@ body {
 .searchfield svg { flex: 0 0 auto; color: var(--text-3); }
 .searchfield input {
     flex: 1; min-width: 0; border: 0; outline: 0; background: transparent;
-    font: 500 15px/1 inherit; color: var(--text);
+    font: 500 16.5px/1 inherit; color: var(--text);
 }
 .searchfield input::placeholder { color: var(--text-3); font-weight: 400; }
 .searchfield button {
@@ -84,7 +84,7 @@ body {
     flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
     height: var(--field-h); border: 0; border-radius: var(--r-field);
     background: var(--surface); color: var(--text);
-    font: 600 13px/1 inherit; white-space: nowrap; cursor: pointer;
+    font: 600 15.5px/1 inherit; white-space: nowrap; cursor: pointer;
     box-shadow: var(--shadow-float);
     transition: transform .12s ease, background .16s, color .16s;
 }
@@ -96,7 +96,7 @@ body {
 #filterBtn .cnt {
     display: inline-flex; align-items: center; justify-content: center;
     min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
-    background: var(--accent); color: var(--accent-on); font-size: 12.5px; font-weight: 700;
+    background: var(--accent); color: var(--accent-on); font-size: 15px; font-weight: 700;
 }
 /* 배지는 진한 강조색 그대로 둔다. 조건이 걸려 있다는 신호는 또렷해야 한다. */
 
@@ -112,15 +112,15 @@ body {
     display: flex; width: 100%; align-items: center; gap: 10px;
     border: 0; background: transparent; cursor: pointer; text-align: left;
     padding: 10px; border-radius: 12px;
-    font: 500 14px/1.3 inherit; color: var(--text);
+    font: 500 16px/1.3 inherit; color: var(--text);
 }
 #searchlist button:hover { background: var(--chip-bg); }
 #searchlist button i { flex: 0 0 auto; width: 5px; height: 22px; border-radius: 2px; }
 #searchlist button em {
-    margin-left: auto; font-style: normal; font-size: 13px;
+    margin-left: auto; font-style: normal; font-size: 15.5px;
     color: var(--text-3); font-weight: 500; font-variant-numeric: tabular-nums;
 }
-#searchlist .empty { padding: 14px 12px; font-size: 13px; color: var(--text-3); }
+#searchlist .empty { padding: 14px 12px; font-size: 15.5px; color: var(--text-3); }
 
 /* ─── 필터 패널 ────────────────────────────────────────────── */
 #filterpanel {
@@ -131,7 +131,7 @@ body {
 }
 #filterpanel.show { display: block; }
 .fgroup + .fgroup { margin-top: 18px; }
-.fgroup > h4 { margin: 0 0 9px; font-size: 13.5px; font-weight: 600; color: var(--text-3); }
+.fgroup > h4 { margin: 0 0 9px; font-size: 16px; font-weight: 600; color: var(--text-3); }
 .fchips { display: flex; flex-wrap: wrap; gap: 6px; }
 .fchip {
     display: inline-flex; align-items: center; gap: 5px;
@@ -139,7 +139,7 @@ body {
        빈 느낌을 줄인다. 높이는 폭과 달리 줄바꿈에 영향을 주지 않는다. */
     height: 36px; padding: 0 10px; border: 0; border-radius: var(--r-badge);
     background: var(--chip-bg); color: var(--text-2);
-    font: 500 13.5px/1 inherit; cursor: pointer;
+    font: 500 16px/1 inherit; cursor: pointer;
     transition: background .16s, color .16s;
 }
 /* 조건 칩과 구분되도록 오른쪽 끝으로 민다. 덕분에 비어 보이던 우측도 채워진다. */
@@ -175,12 +175,12 @@ body {
 .frange { display: flex; align-items: center; gap: 12px; }
 .frange input[type=range] { flex: 1; min-width: 0; accent-color: var(--accent); cursor: pointer; }
 .frange b {
-    flex: 0 0 auto; font-size: 15px; font-weight: 700;
+    flex: 0 0 auto; font-size: 16.5px; font-weight: 700;
     font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--accent-ink);
 }
-.fnote { margin: 6px 0 0; font-size: 12.5px; color: var(--text-3); line-height: 1.5; }
+.fnote { margin: 6px 0 0; font-size: 15px; color: var(--text-3); line-height: 1.5; }
 .factions { display: flex; gap: 8px; margin-top: 18px; }
-.factions button { height: 44px; border-radius: var(--r-btn); font: 600 14px/1 inherit; cursor: pointer; }
+.factions button { height: 44px; border-radius: var(--r-btn); font: 600 16px/1 inherit; cursor: pointer; }
 .factions .reset { flex: 0 0 90px; border: 1px solid var(--line); background: var(--surface); color: var(--text-2); }
 .factions .apply { flex: 1; border: 0; background: var(--accent); color: var(--accent-on); }
 
@@ -191,8 +191,8 @@ body {
     border: 3px solid #fff; box-shadow: 0 3px 12px rgba(26,26,23,.30);
     font-family: inherit; letter-spacing: -.02em;
 }
-.cluster .cl-name { font-size: 13px; font-weight: 600; line-height: 1.1; opacity: .92; }
-.cluster .cl-num { font-size: 16px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.cluster .cl-name { font-size: 15.5px; font-weight: 600; line-height: 1.1; opacity: .92; }
+.cluster .cl-num { font-size: 17.5px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
 @keyframes markerFadeIn { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: scale(1); } }
 .marker-fade { animation: markerFadeIn .22s ease-out; }
 @media (prefers-reduced-motion: reduce) { .marker-fade { animation: none; } }
@@ -229,8 +229,8 @@ body {
 
 .sheet-head { display: flex; align-items: flex-start; gap: 12px; padding: 8px 20px 16px; }
 .sheet-head .ttl { flex: 1; min-width: 0; }
-.sheet-head h2 { margin: 0; font-size: 23px; font-weight: 700; letter-spacing: -.03em; line-height: 1.28; }
-.sheet-head p { margin: 5px 0 0; font-size: 13px; line-height: 1.45; color: var(--text-3); }
+.sheet-head h2 { margin: 0; font-size: 25px; font-weight: 700; letter-spacing: -.03em; line-height: 1.28; }
+.sheet-head p { margin: 5px 0 0; font-size: 15.5px; line-height: 1.45; color: var(--text-3); }
 #closeBtn {
     flex: 0 0 auto; width: 30px; height: 30px; border: 0; cursor: pointer;
     border-radius: 50%; background: var(--chip-bg); color: var(--text-2);
@@ -247,7 +247,7 @@ body {
 .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: var(--gap); }
 .badge {
     display: inline-flex; align-items: center; height: 26px; padding: 0 10px;
-    border-radius: var(--r-badge); font: 600 13px/1 inherit;
+    border-radius: var(--r-badge); font: 600 15.5px/1 inherit;
     background: var(--chip-bg); color: var(--text-2);
 }
 .badge.key { background: var(--accent-soft); color: var(--accent-ink); }
@@ -265,15 +265,15 @@ body {
     display: flex; align-items: center; justify-content: center;
 }
 .commute .txt { flex: 1; min-width: 0; }
-.commute .txt b { display: block; font-size: 15.5px; font-weight: 700; letter-spacing: -.02em; }
+.commute .txt b { display: block; font-size: 17px; font-weight: 700; letter-spacing: -.02em; }
 /* keep-all이 없으면 한글이 단어 가운데서 잘려, '있어요.'의 '요.'만
    다음 줄로 떨어진다. 낱말 단위로만 넘기게 한다. */
-.commute .txt span { display: block; font-size: 13px; color: var(--text-3);
+.commute .txt span { display: block; font-size: 15.5px; color: var(--text-3);
                      margin-top: 4px; line-height: 1.45; word-break: keep-all; }
 .commute .set {
     flex: 0 0 auto; border: 0; background: var(--chip-bg); color: var(--text-2);
     height: 34px; padding: 0 14px; border-radius: 999px;
-    font: 600 13.5px/1 inherit; cursor: pointer;
+    font: 600 16px/1 inherit; cursor: pointer;
 }
 
 .stats {
@@ -288,12 +288,14 @@ body {
     display: flex; flex-direction: column; align-items: center; justify-content: center;
 }
 .stat + .stat { border-left: 1px solid var(--line-soft); }
-/* '2026 총 학급(특수)'는 좁은 폰에서 두 줄로 갈린다. 제목이 두 줄이 되면
-   세 칸의 숫자 높이가 어긋나 보이므로 한 줄로 묶는다. */
-.stat .k { font-size: 12.5px; color: var(--text-3); font-weight: 500;
-           white-space: nowrap; }
-.stat .v { margin-top: 3px; font-size: 22px; font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
-.stat .v u { text-decoration: none; font-size: 13px; font-weight: 500; color: var(--text-3); margin-left: 1px; }
+/* 연도는 제목 위에 따로 올린다. 한 줄에 붙이면 '2026 총 학급(특수)'가
+   좁은 폰에서 칸을 넘는다. 세 칸 모두 같은 모양이라 높이도 어긋나지 않는다. */
+.stat .k { font-size: 15px; color: var(--text-3); font-weight: 500;
+           white-space: nowrap; line-height: 1.25; }
+.stat .k i { display: block; font-style: normal; font-size: 13.5px;
+             color: var(--text-3); opacity: .8; }
+.stat .v { margin-top: 3px; font-size: 24px; font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.stat .v u { text-decoration: none; font-size: 15.5px; font-weight: 500; color: var(--text-3); margin-left: 1px; }
 
 /* 학년별 표 — 어느 학년이 한 학급뿐인지, 한 반에 몇 명인지 훑어보는 표다.
    숫자는 자릿수를 맞춰 세로로 비교되게 한다. */
@@ -302,13 +304,20 @@ body {
     background: var(--surface); border-radius: var(--r-card);
     box-shadow: var(--card-shadow); overflow: hidden;
 }
+/* 어느 해 공시인지는 표 위에 한 번만 적는다. 칸마다 붙이면 좁은 폰에서
+   머리글이 '2026 학급 / 수'처럼 쪼개진다. */
+.grades caption {
+    caption-side: top; text-align: left; padding: 11px 16px 0;
+    font-size: 13.5px; font-weight: 600; color: var(--text-3);
+}
 .grades th, .grades td {
-    padding: 11px 16px; font-size: 13.5px; text-align: right;
+    padding: 11px 14px; font-size: 16px; text-align: right;
+    word-break: keep-all;
     font-variant-numeric: tabular-nums; border-bottom: 1px solid var(--line-soft);
 }
 .grades th:first-child, .grades td:first-child { text-align: left; }
 .grades thead th {
-    font-size: 12.5px; font-weight: 600; color: var(--text-3);
+    font-size: 15px; font-weight: 600; color: var(--text-3);
     padding-top: 13px; padding-bottom: 9px;
 }
 .grades tbody td { color: var(--text); font-weight: 500; }
@@ -321,9 +330,9 @@ body {
 .merge-band {
     background: #C6C0B6; color: #fff;
     border-radius: 10px; padding: 9px 12px;
-    font-size: 13px; font-weight: 700; margin-bottom: 10px;
+    font-size: 15.5px; font-weight: 700; margin-bottom: 10px;
 }
-.merge-band em { display: block; font-style: normal; font-size: 12.5px;
+.merge-band em { display: block; font-style: normal; font-size: 15px;
                  font-weight: 500; opacity: .92; margin-top: 2px; }
 
 /* ── 전입 가능 인원 ───────────────────────────────────────────────
@@ -338,17 +347,17 @@ body {
 .movein.zero { background: #F2EFEC; border: 1px solid #E2DBD3; }
 .movein.none { background: #F8F6F4; border: 1px dashed #DCD5CC; }
 .movein.merge{ background: #F4F2F0; border: 1px solid #C6C0B6; }
-.movein .lab { flex: 1; font-size: 13.5px; font-weight: 700; color: var(--text); }
-.movein .lab em { display: block; font-style: normal; font-size: 12px;
+.movein .lab { flex: 1; font-size: 16px; font-weight: 700; color: var(--text); }
+.movein .lab em { display: block; font-style: normal; font-size: 15px;
                   color: var(--text-3); font-weight: 500; margin-top: 3px;
                   line-height: 1.45; }
-.movein .num { font-size: 28px; font-weight: 800; letter-spacing: -.04em;
+.movein .num { font-size: 30px; font-weight: 800; letter-spacing: -.04em;
                line-height: 1; white-space: nowrap; }
 .movein.on .num   { color: var(--accent-ink); }
 .movein.zero .num { color: var(--text-3); }
-.movein.none .num, .movein.merge .num { font-size: 13px; font-weight: 700;
+.movein.none .num, .movein.merge .num { font-size: 15.5px; font-weight: 700;
                                         color: var(--text-3); }
-.movein .num u { font-size: 13px; text-decoration: none; font-weight: 700;
+.movein .num u { font-size: 15.5px; text-decoration: none; font-weight: 700;
                  margin-left: 1px; }
 
 /* ── 연혁 ─────────────────────────────────────────────────────────
@@ -359,17 +368,19 @@ body {
     background: var(--surface); border-radius: var(--r-card);
     box-shadow: var(--card-shadow); padding: 4px 16px 12px;
 }
-.history .hcap { font-size: 12.5px; color: var(--text-3); font-weight: 600;
+.history .hcap { font-size: 15px; color: var(--text-3); font-weight: 600;
                  padding: 11px 0 3px; }
 .history .hrow { display: flex; gap: 12px; align-items: flex-start;
                  padding: 9px 0; border-top: 1px solid var(--line-soft); }
-.history .hy { flex: 0 0 42px; font-size: 13px; font-weight: 800;
+.history .hy { flex: 0 0 42px; font-size: 15.5px; font-weight: 800;
                letter-spacing: -.02em; color: var(--text-2); padding-top: 2px; }
 .history .hy.now { color: var(--accent); }
 .history .hb { flex: 1; display: flex; flex-wrap: wrap; gap: 4px; }
-.history .tag { font-size: 12.5px; font-weight: 600; padding: 3px 8px;
-                border-radius: 99px; background: var(--chip-bg, #F1EDE8);
-                color: var(--text-2); white-space: nowrap; }
+/* 연구학교 주제가 길어 한 줄에 안 들어가는 학교가 있다. 넘치게 두면
+   칸 밖으로 삐져나가므로 낱말 단위로 넘긴다. */
+.history .tag { font-size: 15px; font-weight: 600; padding: 3px 9px;
+                border-radius: 12px; background: var(--chip-bg, #F1EDE8);
+                color: var(--text-2); word-break: keep-all; line-height: 1.4; }
 .history .tag.on   { background: var(--accent-soft); color: var(--accent-ink); }
 .history .tag.move { background: var(--accent); color: #fff; }
 .history .tag.new  { background: #E6F3ED; color: #2E7D5B; }
@@ -383,22 +394,22 @@ body {
 }
 .rows .row { display: flex; gap: 12px; align-items: baseline; padding: 13px 16px; border-bottom: 1px solid var(--line-soft); }
 .rows .row:last-child { border-bottom: 0; }
-.rows .k { flex: 0 0 74px; font-size: 13px; color: var(--text); font-weight: 500; }
-.rows .v { flex: 1; font-size: 13.5px; font-weight: 500; letter-spacing: -.01em; }
+.rows .k { flex: 0 0 74px; font-size: 15.5px; color: var(--text); font-weight: 500; }
+.rows .v { flex: 1; font-size: 16px; font-weight: 500; letter-spacing: -.01em; }
 .rows .v.off { color: var(--text-3); font-weight: 400; }
-.rows .v small { font-size: 12.5px; color: var(--text-3); font-weight: 500; margin-left: 4px; }
+.rows .v small { font-size: 15px; color: var(--text-3); font-weight: 500; margin-left: 4px; }
 
 .route { display: flex; gap: 8px; margin-top: 8px; }
 .route button {
     flex: 1; height: 48px; border-radius: var(--r-btn); cursor: pointer;
-    font: 600 14px/1 inherit; letter-spacing: -.02em;
+    font: 600 16px/1 inherit; letter-spacing: -.02em;
     display: inline-flex; align-items: center; justify-content: center; gap: 7px;
     transition: transform .12s ease;
 }
 .route button:active { transform: scale(.975); }
 .route .primary { border: 0; background: var(--accent); color: var(--accent-on); }
 .route .ghost { border: 1px solid var(--line); background: var(--surface); color: var(--text); }
-.route-cap { margin: 8px 0 0; font-size: 12.5px; color: var(--text-3); text-align: center; }
+.route-cap { margin: 8px 0 0; font-size: 15px; color: var(--text-3); text-align: center; }
 
 /* ─── 우리집 ───────────────────────────────────────────────── */
 #homeBtn {
@@ -422,7 +433,7 @@ body {
     padding: 12px 12px 12px 16px; border-radius: var(--r-field);
     background: rgba(26,26,23,.94); color: #fff;
     box-shadow: 0 8px 28px rgba(26,26,23,.28);
-    font: 500 13.5px/1.4 inherit;
+    font: 500 16px/1.4 inherit;
 }
 #pickbar.show { display: flex; }
 #pickbar span { flex: 1; }
@@ -430,7 +441,7 @@ body {
     flex: 0 0 auto; border: 0; cursor: pointer;
     background: rgba(255,255,255,.16); color: #fff;
     height: 32px; padding: 0 14px; border-radius: 999px;
-    font: 600 13px/1 inherit;
+    font: 600 15.5px/1 inherit;
 }
 body.picking #map { cursor: crosshair; }
 
@@ -438,7 +449,7 @@ body.picking #map { cursor: crosshair; }
     display: none; width: 100%; margin-top: 2px;
     height: 40px; border: 1px dashed var(--accent-line); border-radius: var(--r-btn);
     background: var(--accent-soft); color: var(--accent-ink);
-    font: 600 13px/1 inherit; cursor: pointer;
+    font: 600 15.5px/1 inherit; cursor: pointer;
 }
 .fsethome.show { display: block; }
 
@@ -449,7 +460,7 @@ body.picking #map { cursor: crosshair; }
     max-width: calc(100% - 32px);
     background: rgba(26,26,23,.92); color: #fff;
     padding: 12px 18px; border-radius: 999px;
-    font: 500 13px/1.4 inherit; text-align: center;
+    font: 500 15.5px/1.4 inherit; text-align: center;
     transition: opacity .24s ease, transform .24s ease;
 }
 #toast.show { opacity: 1; transform: translate(-50%, 0); }

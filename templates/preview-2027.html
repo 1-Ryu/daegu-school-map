@@ -1,0 +1,613 @@
+﻿<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>학교어디 — 2027 데이터 구조 시안</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{
+  --accent:#E4622C; --accent-soft:#FDEDE6; --accent-ink:#B84A22;
+  --g1:#A6390F; --g2:#E4622C; --g3:#F59F55; --g4:#FBD7AE; --g0:#C6C0B6;
+  --text:#1F1B17; --text-2:#5B5349; --text-3:#9A9189;
+  --line:#EDE7E0; --bg:#F6F3F0; --card:#fff;
+  --ok:#2E7D5B; --ok-soft:#E6F3ED;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:'Pretendard Variable',Pretendard,-apple-system,sans-serif;
+  background:var(--bg); color:var(--text);
+  line-height:1.6; padding:28px 16px 80px; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1080px;margin:0 auto}
+
+h1{font-size:25px;font-weight:800;letter-spacing:-.03em;margin-bottom:6px}
+.lead{color:var(--text-2);font-size:14.5px;margin-bottom:30px}
+h2{font-size:18px;font-weight:700;letter-spacing:-.02em;margin:40px 0 4px;
+   display:flex;align-items:center;gap:9px}
+h2 .n{width:25px;height:25px;border-radius:50%;background:var(--accent);color:#fff;
+      font-size:13px;font-weight:700;display:grid;place-items:center;flex:none}
+.note{color:var(--text-2);font-size:13.5px;margin:0 0 16px 34px}
+.note b{color:var(--accent-ink)}
+
+/* ── 시트 비교 ───────────────────────────── */
+.compare{display:flex;gap:18px;flex-wrap:wrap}
+.col{flex:1 1 320px;min-width:300px}
+.coltag{font-size:12px;font-weight:700;letter-spacing:.02em;margin-bottom:8px;
+        display:inline-flex;align-items:center;gap:6px;
+        padding:4px 10px;border-radius:99px}
+.coltag.now{background:#EAE6E1;color:var(--text-2)}
+.coltag.next{background:var(--accent-soft);color:var(--accent-ink)}
+
+.phone{background:var(--card);border-radius:18px;padding:16px 15px 18px;
+       box-shadow:0 1px 2px rgba(31,27,23,.06),0 8px 24px rgba(31,27,23,.07)}
+.grab{width:34px;height:4px;border-radius:99px;background:#E0D9D1;margin:0 auto 13px}
+.sname{font-size:17.5px;font-weight:700;letter-spacing:-.02em}
+.saddr{font-size:12px;color:var(--text-3);margin-top:2px}
+
+.badges{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0 13px}
+.badge{font-size:11.5px;font-weight:600;padding:4px 9px;border-radius:99px;
+       background:#F1EDE8;color:var(--text-2);white-space:nowrap}
+.badge.key{background:var(--g3);color:#fff}
+.badge.warm{background:var(--accent-soft);color:var(--accent-ink)}
+
+.stats{display:flex;gap:6px;margin-bottom:12px}
+.stat{flex:1;background:#F8F5F2;border-radius:11px;padding:9px 8px;text-align:center}
+.stat .k{font-size:10.5px;color:var(--text-3);font-weight:500}
+.stat .v{font-size:16px;font-weight:700;margin-top:1px}
+.stat .v u{font-size:10.5px;text-decoration:none;color:var(--text-3);font-weight:600;margin-left:1px}
+
+.rows{border-top:1px solid var(--line)}
+.row{display:flex;align-items:flex-start;gap:10px;padding:10px 1px;
+     border-bottom:1px solid var(--line)}
+.row .k{flex:0 0 72px;font-size:12.5px;color:var(--text);font-weight:500}
+.row .v{flex:1;font-size:13px;font-weight:500}
+.row .v small{font-size:11px;color:var(--text-3);font-weight:500;margin-left:4px}
+.row .v.off{color:var(--text-3);font-weight:400}
+.yr{display:inline-block;font-size:11.5px;font-weight:700;color:var(--accent-ink);
+    background:var(--accent-soft);border-radius:5px;padding:1px 6px;margin-left:5px}
+.end{display:inline-block;font-size:11px;font-weight:700;color:#fff;
+     background:var(--g1);border-radius:5px;padding:1px 6px;margin-left:5px}
+
+mark{background:#FFF1A8;color:inherit;border-radius:3px;padding:0 2px}
+
+/* ── 연혁 ───────────────────────────────── */
+.hist{background:var(--card);border-radius:14px;padding:4px 16px;
+      box-shadow:0 1px 2px rgba(31,27,23,.06)}
+.hrow{display:flex;gap:14px;padding:13px 0;border-bottom:1px solid var(--line);
+      align-items:flex-start}
+.hrow:last-child{border-bottom:0}
+.hyear{flex:0 0 52px;font-size:14px;font-weight:800;letter-spacing:-.02em}
+.hyear.cur{color:var(--accent)}
+.hbody{flex:1;font-size:13px;color:var(--text-2);display:flex;flex-wrap:wrap;gap:5px}
+.tag{font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:99px;
+     background:#F1EDE8;color:var(--text-2)}
+.tag.on{background:var(--accent-soft);color:var(--accent-ink)}
+.tag.gone{background:#EFECE8;color:var(--text-3);text-decoration:line-through}
+.tag.new{background:var(--ok-soft);color:var(--ok)}
+
+/* ── 파일 구조 / 코드 ─────────────────────── */
+.files{display:flex;gap:18px;flex-wrap:wrap}
+.fcol{flex:1 1 320px;min-width:290px}
+pre{background:#211D19;color:#EDE6DE;border-radius:12px;padding:14px 15px;
+    font-family:'SF Mono',Consolas,'D2Coding',monospace;font-size:12px;
+    line-height:1.72;overflow-x:auto}
+pre .c{color:#8E857B}
+pre .k{color:#F5A86E}
+pre .s{color:#A8D8B9}
+pre .hl{background:rgba(228,98,44,.26);border-radius:3px;padding:0 3px}
+
+.cap{font-size:12px;color:var(--text-3);margin-top:7px}
+
+table.sc{width:100%;border-collapse:collapse;background:var(--card);
+         border-radius:12px;overflow:hidden;font-size:12.5px;
+         box-shadow:0 1px 2px rgba(31,27,23,.06)}
+table.sc th{background:#F1EDE8;color:var(--text-2);font-weight:700;
+            text-align:left;padding:9px 11px;font-size:11.5px}
+table.sc td{padding:9px 11px;border-top:1px solid var(--line);vertical-align:top}
+table.sc td.m{color:var(--accent-ink);font-weight:600}
+
+.callout{background:var(--card);border-left:3px solid var(--accent);
+         border-radius:0 12px 12px 0;padding:13px 16px;font-size:13.5px;
+         color:var(--text-2);margin-top:14px}
+.callout b{color:var(--text)}
+.callout.warn{border-left-color:var(--g1)}
+
+/* ── 전입 가능 인원 ───────────────────────── */
+.movein{display:flex;align-items:center;gap:12px;border-radius:12px;
+        padding:11px 13px;margin:12px 0}
+.movein.on{background:#FFF4EC;border:1px solid #F3C9AE}
+.movein.zero{background:#F2EFEC;border:1px solid #E2DBD3}
+.movein.none{background:#F8F6F4;border:1px dashed #DCD5CC}
+.movein.merge{background:#F4F2F0;border:1px solid var(--g0)}
+.movein .lab{flex:1;font-size:12.5px;font-weight:700;color:var(--text)}
+.movein .lab em{display:block;font-style:normal;font-size:10.5px;
+                color:var(--text-3);font-weight:500;margin-top:3px;line-height:1.45}
+.movein .num{font-size:30px;font-weight:800;letter-spacing:-.04em;line-height:1;
+             white-space:nowrap}
+.movein.on .num{color:var(--accent-ink)}
+.movein.zero .num{color:var(--text-3)}
+.movein.none .num,.movein.merge .num{font-size:13px;font-weight:700;color:var(--text-3)}
+.movein .num u{font-size:13.5px;text-decoration:none;font-weight:700;margin-left:1px}
+
+.three{display:flex;gap:13px;flex-wrap:wrap}
+.three .col{flex:1 1 225px;min-width:215px}
+
+.coltag.gray{background:#EAE6E1;color:var(--text-2)}
+
+/* 통폐합 예정 — 시트 맨 위 띠 */
+.merge-band{background:var(--g0);color:#fff;border-radius:9px;
+            padding:8px 11px;font-size:12.5px;font-weight:700;margin:11px 0 3px}
+.merge-band em{display:block;font-style:normal;font-size:10.5px;font-weight:500;
+               opacity:.92;margin-top:2px}
+
+/* 마커 견본 */
+.pins{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start;
+      background:var(--card);border-radius:14px;padding:16px 18px;
+      box-shadow:0 1px 2px rgba(31,27,23,.06)}
+.pin{text-align:center;width:62px}
+.pin .b{width:34px;height:42px;margin:0 auto;position:relative;
+        border-radius:50% 50% 50% 50%/55% 55% 45% 45%;
+        display:grid;place-items:center;color:#fff;font-size:12.5px;font-weight:700}
+.pin .b::after{content:'';position:absolute;bottom:-5px;left:50%;
+               transform:translateX(-50%);border:6px solid transparent;
+               border-top-color:inherit}
+.pin .t{font-size:11px;color:var(--text-2);margin-top:9px;line-height:1.35}
+
+/* ── 필터 칩 ──────────────────────────────── */
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.chip{font-size:12.5px;font-weight:600;padding:7px 13px;border-radius:99px;
+      background:#fff;border:1px solid var(--line);color:var(--text-2)}
+.chip.sel{background:var(--accent-soft);border-color:#F0C4A8;color:var(--accent-ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>2027 데이터 구조 시안</h1>
+<p class="lead">
+  실제 학교(<b>대구논공초등학교</b> · 달성 · 다급지 13학급)로 만들었습니다.
+  이 학교는 연구학교 2/2년차, 미래학교 5/5년차라 <b>둘 다 올해로 끝납니다</b> —
+  지금 표기로는 그 사실이 드러나지 않습니다.
+</p>
+
+<!-- ───────── 1. 시트 ───────── -->
+<h2><span class="n">1</span>시트 — 연차에서 연도로</h2>
+<p class="note">
+  바뀌는 건 <b>지정 기간 표기</b>뿐입니다. 급지·학급수·보직교사·학년별 표는 그대로입니다.
+</p>
+
+<div class="compare">
+  <!-- 지금 -->
+  <div class="col">
+    <span class="coltag now">지금</span>
+    <div class="phone">
+      <div class="grab"></div>
+      <div class="sname">대구논공초등학교</div>
+      <div class="saddr">대구광역시 달성군 논공읍 논공로 ...</div>
+
+      <div class="badges">
+        <span class="badge key">다급지</span>
+        <span class="badge warm">연구학교</span>
+        <span class="badge warm">IB 관심학교</span>
+        <span class="badge warm">미래학교</span>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div class="k">급지</div><div class="v">다</div></div>
+        <div class="stat"><div class="k">총 학급(특수)</div><div class="v">14<u>학급(1)</u></div></div>
+        <div class="stat"><div class="k">보직교사</div><div class="v">6<u>명</u></div></div>
+      </div>
+
+      <div class="rows">
+        <div class="row"><div class="k">연구학교</div>
+          <div class="v">다문화교육 <small><mark>2/2년차</mark></small></div></div>
+        <div class="row"><div class="k">IB학교</div>
+          <div class="v">관심학교</div></div>
+        <div class="row"><div class="k">미래학교</div>
+          <div class="v"><mark>5/5년차</mark></div></div>
+      </div>
+    </div>
+    <p class="cap">언제 시작해 언제 끝나는지 계산해야 안다.</p>
+  </div>
+
+  <!-- 바뀐 뒤 -->
+  <div class="col">
+    <span class="coltag next">바뀐 뒤</span>
+    <div class="phone">
+      <div class="grab"></div>
+      <div class="sname">대구논공초등학교</div>
+      <div class="saddr">대구광역시 달성군 논공읍 논공로 ...</div>
+
+      <div class="badges">
+        <span class="badge key">다급지</span>
+        <span class="badge warm">연구학교 2025–2026</span>
+        <span class="badge warm">IB 관심학교</span>
+        <span class="badge warm">미래학교 2022–2026</span>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div class="k">급지</div><div class="v">다</div></div>
+        <div class="stat"><div class="k">총 학급(특수)</div><div class="v">14<u>학급(1)</u></div></div>
+        <div class="stat"><div class="k">보직교사</div><div class="v">6<u>명</u></div></div>
+      </div>
+
+      <div class="rows">
+        <div class="row"><div class="k">연구학교</div>
+          <div class="v">다문화교육 <span class="yr">2025–2026</span><span class="end">올해 종료</span></div></div>
+        <div class="row"><div class="k">IB학교</div>
+          <div class="v">관심학교 <span class="yr">2024~</span></div></div>
+        <div class="row"><div class="k">미래학교</div>
+          <div class="v">5년 지정 <span class="yr">2022–2026</span><span class="end">올해 종료</span></div></div>
+      </div>
+    </div>
+    <p class="cap">시작·종료가 그대로 읽히고, 올해 끝나는 지정은 따로 표시된다.</p>
+  </div>
+</div>
+
+<div class="callout">
+  <b>“올해 종료” 표시가 핵심입니다.</b>
+  전보를 쓰는 선생님에게 “내년에도 연구학교인가”는 업무량을 가르는 질문입니다.
+  <b>5/5년차</b>는 그 답을 숨기고, <b>2022–2026</b>은 드러냅니다.
+  마커에는 아무것도 추가하지 않습니다 — 지금의 작은 마커가 233개를 견디는 힘이기 때문입니다.
+</div>
+
+<!-- ───────── 2. 전입 가능 인원 ───────── -->
+<h2><span class="n">2</span>2027.3.1. 전입 가능 인원</h2>
+<p class="note">
+  만기자 현황 PDF 220곳을 우리 233곳과 맞춰봤습니다 — <b>220곳 전부 붙었고</b>,
+  <code>만기(a) + 휴직·정년(b) − 현원추가(c)</code> 검산도 <b>불일치 0건</b>입니다.
+  나머지 13곳은 <b>0명 4곳 · 통폐합 1곳 · 자료 없음 8곳</b>으로 갈립니다.
+</p>
+
+<div class="three">
+  <div class="col">
+    <span class="coltag next">자리가 있다</span>
+    <div class="phone">
+      <div class="sname" style="font-size:15px">대구논공초등학교</div>
+      <div class="movein on">
+        <div class="lab">2027.3.1. 전입 가능
+          <em>교원 수급 상황에 따라 달라질 수 있음</em></div>
+        <div class="num">5<u>명</u></div>
+      </div>
+      <p style="font-size:10.5px;color:var(--text-3);line-height:1.5">
+        숫자 하나만 보여준다.</p>
+    </div>
+  </div>
+
+  <div class="col">
+    <span class="coltag gray">자리가 없다</span>
+    <div class="phone">
+      <div class="sname" style="font-size:15px">대구율하초등학교</div>
+      <div class="movein zero">
+        <div class="lab">2027.3.1. 전입 가능
+          <em>교원 수급 상황에 따라 달라질 수 있음</em></div>
+        <div class="num">0<u>명</u></div>
+      </div>
+      <p style="font-size:10.5px;color:var(--text-3);line-height:1.5">
+        PDF 15곳 + 결원 4곳 = <b>19곳</b></p>
+    </div>
+  </div>
+
+  <div class="col">
+    <span class="coltag gray">통폐합 예정</span>
+    <div class="phone">
+      <div class="merge-band">2027 통폐합 예정
+        <em>전보 희망 대상이 아닙니다</em></div>
+      <div class="sname" style="font-size:15px;margin-top:9px">대구장성초등학교</div>
+      <div class="movein merge">
+        <div class="lab">2027.3.1. 전입 가능</div>
+        <div class="num">해당 없음</div>
+      </div>
+      <p style="font-size:10.5px;color:var(--text-3);line-height:1.5">
+        <b>1곳</b> · 마커도 회색으로</p>
+    </div>
+  </div>
+
+  <div class="col">
+    <span class="coltag gray">자료가 없다</span>
+    <div class="phone">
+      <div class="sname" style="font-size:15px">계성초등학교(사립)</div>
+      <div class="movein none">
+        <div class="lab">2027.3.1. 전입 가능
+          <em>공립 전보 대상이 아닙니다</em></div>
+        <div class="num">자료 없음</div>
+      </div>
+      <p style="font-size:10.5px;color:var(--text-3);line-height:1.5">
+        국립·사립 6곳 + 캠퍼스 2곳 = <b>8곳</b></p>
+    </div>
+  </div>
+</div>
+
+<div class="callout warn">
+  <b>0명과 “자료 없음”은 끝까지 갈라 둡니다.</b>
+  <b>0명</b>은 “자리가 없다”는 사실이고, <b>자료 없음</b>은 “우리가 모른다”는 뜻입니다.
+  모르는 칸에 0을 채우면 갈 수 있는 학교를 못 간다고 알려주는 셈이 됩니다.
+  구암초·대남초·진천초·서대구초는 결원이 생기는 쪽이라 <b>0명이 맞는 값</b>이고,
+  국립·사립과 캠퍼스는 끝까지 <b>자료 없음</b>으로 둡니다.
+</div>
+
+<h2 style="font-size:16px;margin-top:30px"><span class="n" style="background:var(--g0)">●</span>통폐합 예정교의 마커</h2>
+<p class="note">
+  급지 색 대신 <b>회색</b>으로 뺍니다. 국립·사립과 같은 색인데, 둘은 같은 뜻을 지닙니다 —
+  <b>“일반 전보 대상이 아니다.”</b>
+</p>
+
+<div class="pins">
+  <div class="pin"><div class="b" style="background:var(--g1);border-top-color:var(--g1)">14</div>
+    <div class="t">가급지</div></div>
+  <div class="pin"><div class="b" style="background:var(--g2);border-top-color:var(--g2)">22</div>
+    <div class="t">나급지</div></div>
+  <div class="pin"><div class="b" style="background:var(--g3);border-top-color:var(--g3)">14</div>
+    <div class="t">다급지</div></div>
+  <div class="pin"><div class="b" style="background:var(--g4);border-top-color:var(--g4);color:var(--text)">8</div>
+    <div class="t">라급지</div></div>
+  <div class="pin" style="width:72px"><div class="b" style="background:var(--g0);border-top-color:var(--g0)">31</div>
+    <div class="t">국립 · 사립<br>급지 없음</div></div>
+  <div class="pin" style="width:72px"><div class="b" style="background:var(--g0);border-top-color:var(--g0);opacity:.62">12</div>
+    <div class="t"><b style="color:var(--text)">통폐합 예정</b><br>더 옅게</div></div>
+</div>
+<p class="cap">
+  통폐합 예정교는 회색에 <b>투명도를 한 단계 더</b> 줬습니다.
+  국립·사립과 색은 같지만 더 흐려서, 지도를 훑을 때 자연스럽게 뒤로 물러납니다.
+  색을 새로 만들지 않았으므로 <code>GRADE_TONE</code>의 다섯 색 규칙은 그대로입니다.
+</p>
+
+<h2 style="font-size:16px;margin-top:30px"><span class="n" style="background:var(--text-3)">↓</span>시트의 어디에 들어가나</h2>
+<p class="note">
+  <b>뱃지 바로 아래, 통근시간 위</b>입니다. 전보 결정은
+  <b>갈 수 있나 → 얼마나 걸리나 → 어떤 학교인가</b> 순서로 이뤄지고,
+  전입가능 인원은 그 첫 관문이기 때문입니다. 0명이면 나머지는 볼 필요가 없습니다.
+</p>
+
+<div style="max-width:330px">
+  <div class="phone">
+    <div class="grab"></div>
+    <div class="sname">대구테크노초등학교</div>
+    <div class="saddr">대구광역시 달성군 유가읍 테크노대로 …</div>
+
+    <div class="badges">
+      <span class="badge key">2027 나급지</span>
+      <span class="badge warm">IB 월드학교</span>
+      <span class="badge warm">미래학교 2027~</span>
+    </div>
+
+    <div class="movein on" style="margin:10px 0">
+      <div class="lab">2027.3.1. 전입 가능
+        <em>교원 수급 상황에 따라 달라질 수 있음</em></div>
+      <div class="num">8<u>명</u></div>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:9px;background:#F8F5F2;
+                border-radius:12px;padding:10px 12px;margin-bottom:11px">
+      <div style="flex:1">
+        <b style="font-size:13.5px">차로 24분 · 11.2km</b>
+        <span style="display:block;font-size:10.5px;color:var(--text-3);margin-top:2px">
+          통행료 없음 · 우리집에서</span>
+      </div>
+      <span style="font-size:11px;font-weight:700;color:var(--accent-ink);
+                   background:var(--accent-soft);border-radius:7px;padding:5px 9px">변경</span>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="k">2027 급지</div><div class="v">나</div></div>
+      <div class="stat"><div class="k">총 학급(특수)</div><div class="v">31<u>학급(4)</u></div></div>
+      <div class="stat"><div class="k">보직교사</div><div class="v">10<u>명</u></div></div>
+    </div>
+
+    <div class="rows">
+      <div class="row"><div class="k">연구학교</div>
+        <div class="v off">해당 없음</div></div>
+      <div class="row"><div class="k">IB학교</div>
+        <div class="v">월드학교</div></div>
+      <div class="row"><div class="k">미래학교</div>
+        <div class="v">IB 월드학교 자격 <span class="yr">2027~</span></div></div>
+    </div>
+    <p style="font-size:10.5px;color:var(--text-3);text-align:center;margin-top:10px">
+      ↓ 학년별 학급수 · 학급당 인원 · 길찾기</p>
+  </div>
+</div>
+<p class="cap" style="max-width:330px">
+  밴드를 한 줄로 낮게 유지했습니다 — 통근시간 상자와 둘 다 크면
+  폰에서 시트 위쪽이 상자로만 차 버립니다.
+</p>
+
+<h2 style="font-size:16px;margin-top:30px"><span class="n" style="background:var(--text-3)">＋</span>자리로 거르는 조건</h2>
+<p class="note">
+  전입가능 0명인 학교는 희망해도 갈 수 없습니다. <b>조건 하나를 더 추가할 값어치가 있습니다.</b>
+</p>
+<div style="background:var(--card);border-radius:14px;padding:14px 16px;
+            box-shadow:0 1px 2px rgba(31,27,23,.06)">
+  <div style="font-size:12.5px;font-weight:700;margin-bottom:8px">전입 가능 인원</div>
+  <div class="chips">
+    <span class="chip sel">전체</span>
+    <span class="chip">1명 이상</span>
+    <span class="chip">3명 이상</span>
+    <span class="chip">5명 이상</span>
+  </div>
+  <p class="cap" style="margin-top:10px">
+    “1명 이상”만 눌러도 갈 수 없는 15곳이 지도에서 사라집니다.
+    기존 <b>학급수(이상)</b> 조건과 같은 모양이라 새로 배울 것이 없습니다.
+  </p>
+</div>
+
+<!-- ───────── 2.5 미래학교 ───────── -->
+<h2><span class="n">3</span>2027 미래학교 — 두 갈래로 들어온다</h2>
+<p class="note">
+  미래학교는 <b>갈아끼우는 게 아니라 더해지는</b> 값입니다.
+  12곳만 넣으면 2026부터 이어지는 44곳이 통째로 사라집니다.
+</p>
+
+<div class="files">
+  <div class="fcol">
+    <table class="sc">
+      <tr><th colspan="2">2027 미래학교 집계</th></tr>
+      <tr><td>2026에서 이어짐</td><td class="m">44곳</td></tr>
+      <tr><td>2026에 종료</td><td style="color:var(--text-3)">− 9곳</td></tr>
+      <tr><td>2027 신규 지정</td><td class="m">+ 12곳</td></tr>
+      <tr><td>IB 월드학교 자격</td><td class="m">+ 16곳</td></tr>
+      <tr><td><b>2027 합계</b></td><td class="m"><b>72곳</b></td></tr>
+    </table>
+    <p class="cap">
+      연차(<b>5/5년차</b>)로는 “끝났는지”를 알 수 없어 이 계산이 되지 않습니다.
+      연도로 저장해야 <b>종료 9곳을 자동으로 뺄 수 있습니다.</b>
+    </p>
+  </div>
+
+  <div class="fcol">
+    <table class="sc">
+      <tr><th colspan="2">시트에 적는 근거</th></tr>
+      <tr><td class="m">교육청 지정</td><td>미래학교 <span class="yr">2027–2031</span></td></tr>
+      <tr><td class="m">IB 월드 자격</td><td>미래학교 <span class="yr">2027~</span><br>
+        <span style="font-size:11px;color:var(--text-3)">IB 월드학교 자격</span></td></tr>
+    </table>
+    <div class="callout" style="margin-top:12px">
+      <b>근거를 한 줄 적어 둡니다.</b>
+      둘 다 미래학교 점수를 받지만 들어온 길이 다릅니다.
+      공문에 이름이 있는 지정교와, 월드학교 자격으로 받는 학교를
+      한 덩어리로 뭉치면 나중에 어느 쪽이 왜 붙었는지 되짚을 수 없습니다.
+    </div>
+  </div>
+</div>
+
+<div class="callout warn">
+  <b>확인이 끝나지 않은 부분입니다.</b>
+  배포 전에 교육청 자료로 한 번 더 맞춰 주세요 —
+  공문에 적힌 IB 월드학교는 <b>5곳</b>인데, 우리 데이터의 월드학교는 <b>16곳</b>입니다.
+  16곳 전부에 미래학교를 붙일지, 공문의 5곳만 붙일지로 <b>11곳이 갈립니다.</b>
+  (16곳 중 2곳은 국립이라 공립 전보 대상이 아닙니다.)
+</div>
+
+<!-- ───────── 4. 연혁 ───────── -->
+<h2><span class="n">4</span>연혁 — 연도가 쌓인 뒤 (3단계)</h2>
+<p class="note">
+  2027을 올리면 자동으로 가능해집니다. <b>지금은 만들지 않습니다</b> — 보여줄 과거가 한 해뿐이라 빈 칸만 생깁니다.
+</p>
+
+<div class="hist">
+  <div class="hrow">
+    <div class="hyear">2026</div>
+    <div class="hbody">
+      <span class="tag">다급지</span>
+      <span class="tag">31학급</span>
+      <span class="tag on">연구학교 2/2년차</span>
+      <span class="tag on">IB 월드</span>
+    </div>
+  </div>
+  <div class="hrow">
+    <div class="hyear cur">2027</div>
+    <div class="hbody">
+      <span class="tag">나급지</span>
+      <span class="tag gone">연구학교</span>
+      <span class="tag on">IB 월드</span>
+      <span class="tag new">+ 미래학교 2027~</span>
+    </div>
+  </div>
+</div>
+<p class="cap">
+  <b>대구테크노초등학교의 실제 값입니다.</b>
+  급지가 다 → 나로 오른 것, 연구학교가 2026에 끝난 것,
+  미래학교가 2027에 새로 붙은 것이 한눈에 보입니다.
+  <b>2026 급지는 여기서 봅니다</b> — 시트 위쪽은 늘 올해 값만 보여주고,
+  지난 해 값은 연혁이 맡습니다.
+</p>
+
+<!-- ───────── 3. 파일 ───────── -->
+<h2><span class="n">5</span>파일 구조 — 신원과 연도를 나눈다</h2>
+<p class="note">
+  2026 파일은 한 번 만들고 <b>다시 건드리지 않습니다</b>. 2027은 그 옆에 새로 놓습니다.
+</p>
+
+<pre><span class="c">data/</span>
+  <span class="k">schools.csv</span>          <span class="c">학교 신원 233행 — 거의 안 바뀜</span>
+  <span class="k">year/</span>
+    <span class="k">2026.csv</span>          <span class="c">2026 현황  ← 이대로 보존</span>
+    <span class="hl">2027.csv</span>          <span class="c">2027 현황  ← 새로 올릴 것</span>
+    <span class="k">index.json</span>        <span class="c">{ "latest": 2027, "years": [2027, 2026] }</span></pre>
+
+<div class="files" style="margin-top:16px">
+  <div class="fcol">
+    <table class="sc">
+      <tr><th colspan="2">schools.csv — 6개 열</th></tr>
+      <tr><td class="m">school_code</td><td>7261048</td></tr>
+      <tr><td class="m">school_name</td><td>대구논공초등학교</td></tr>
+      <tr><td class="m">district</td><td>달성</td></tr>
+      <tr><td class="m">address</td><td>대구광역시 달성군 논공읍 …</td></tr>
+      <tr><td class="m">latitude / longitude</td><td>35.8…  /  128.4…</td></tr>
+    </table>
+    <p class="cap">폐교·통폐합돼도 <b>지우지 않는다</b>. 그 해 파일에 행이 없으면 그 해엔 없던 것으로 읽힌다.</p>
+  </div>
+
+  <div class="fcol">
+    <table class="sc">
+      <tr><th colspan="2">year/2026.csv — 25개 열</th></tr>
+      <tr><td class="m">school_code</td><td>7261048 <span style="color:var(--text-3)">(잇는 열쇠)</span></td></tr>
+      <tr><td class="m">grade_class</td><td>다</td></tr>
+      <tr><td class="m">class_g1 … g6</td><td>2 2 2 2 2 3</td></tr>
+      <tr><td class="m">student_g1 … g6</td><td>38 41 …</td></tr>
+      <tr><td class="m">head_teacher</td><td>6</td></tr>
+      <tr><td class="m">research_topic</td><td>다문화교육</td></tr>
+      <tr><td class="m">research_from / to</td><td class="m">2025 / 2026 ← 바뀜</td></tr>
+      <tr><td class="m">future_from / to</td><td class="m">2022 / 2026 ← 바뀜</td></tr>
+      <tr><td class="m">ib_stage / ib_from</td><td class="m">관심 / 2024 ← 바뀜</td></tr>
+      <tr><td class="m">teacher_quota</td><td class="m">15 ← 새로 추가</td></tr>
+      <tr><td class="m">manggi</td><td class="m">5 ← 새로 추가</td></tr>
+      <tr><td class="m">movein</td><td class="m">5 ← 새로 추가</td></tr>
+      <tr><td class="m">movein_health … counsel</td><td class="m">1 0 0 0 ← 새로 추가</td></tr>
+      <tr><td class="m">merged</td><td class="m">(장성초만) 2027 ← 새로 추가</td></tr>
+    </table>
+    <p class="cap">
+      연차(<b>2/2</b>) 대신 연도(<b>2025–2026</b>)로 저장한다.
+      전입가능 인원은 <b>그 해에만 유효한 값</b>이라 연도 파일에 딱 맞는다 —
+      2026 파일에는 비워 두고 2027부터 채운다.</p>
+  </div>
+</div>
+
+<div class="callout">
+  <b>잇는 열쇠는 반드시 <code>school_code</code>입니다.</b>
+  학교명으로 이으면 <code>부계초등학교</code>를 찾다가
+  <code>대구부계초등학교의흥캠퍼스</code>가 먼저 잡히는 일이 또 생깁니다.
+  이름은 바뀌고 캠퍼스가 붙지만 표준학교코드는 유지됩니다.
+</div>
+
+<!-- ───────── 4. 코드 ───────── -->
+<h2><span class="n">6</span>app.js — 로딩부만 교체</h2>
+<p class="note">
+  시트·필터·마커 코드는 <b>한 줄도 바뀌지 않습니다</b>. 합쳐진 행 객체의 모양이 지금과 같기 때문입니다.
+</p>
+
+<pre><span class="c">// 1) 어떤 해를 보여줄지 index.json이 정한다</span>
+<span class="c">//    내년에는 2028.csv를 올리고 이 파일의 숫자만 바꾸면 끝이다.</span>
+fetch(BASE + <span class="s">'year/index.json'</span>)
+  .then(r =&gt; r.json())
+  .then(idx =&gt; {
+      <span class="k">var</span> year = idx.latest;              <span class="c">// 2027</span>
+
+      <span class="c">// 2) 신원과 그 해 현황을 동시에 읽는다</span>
+      Promise.all([
+          parseCsv(BASE + <span class="s">'schools.csv'</span>),
+          parseCsv(BASE + <span class="s">'year/'</span> + year + <span class="s">'.csv'</span>)
+      ]).then(<span class="k">function</span> (res) {
+
+          <span class="c">// 3) school_code로 합쳐 지금과 같은 모양을 만든다</span>
+          <span class="k">var</span> byCode = {};
+          res[1].forEach(<span class="k">function</span> (y) { byCode[y.school_code] = y; });
+
+          <span class="k">var</span> rows = res[0].map(<span class="k">function</span> (s) {
+              <span class="k">return</span> Object.assign({}, s, byCode[s.school_code] || {});
+          }).filter(<span class="k">function</span> (s) { <span class="k">return</span> byCode[s.school_code]; });
+
+          <span class="hl">buildMarkers(rows);</span>   <span class="c">// ← 이 아래로는 기존 코드 그대로</span>
+      });
+  });</pre>
+<p class="cap">들어가는 줄 수 약 20줄. <code>Papa.parse</code>를 <code>parseCsv</code>로 감싸는 보조 함수 하나만 추가됩니다.</p>
+
+<div class="callout">
+  <b>index.json을 두는 이유가 전부입니다.</b>
+  이게 없으면 해마다 <code>app.js</code>를 열어 연도를 고쳐야 합니다.
+  있으면 <b>CSV 한 장 올리고 숫자 하나 바꾸면</b> 끝납니다 — 몇 년 뒤의 자신을 위한 장치입니다.
+</div>
+
+</div>
+</body>
+</html>

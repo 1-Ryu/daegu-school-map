@@ -919,12 +919,18 @@ function fillSheet(entry) {
     var clsYear = f['class_g1'] || f['class_special_now'] || YEAR_NOW;
     var headYear = f['head_teacher'] || YEAR_NOW;
 
+    /* 연도는 제목 위에 따로 올린다. 한 줄에 붙이면 좁은 폰에서
+       '2026 총 학급(특수)'가 칸을 넘는다. */
+    function statK(year, label) {
+        return '<div class="k"><i>' + year + '</i>' + label + '</div>';
+    }
+
     document.getElementById('sStats').innerHTML =
-        '<div class="stat"><div class="k">' + YEAR_NOW + ' 급지</div><div class="v">' +
+        '<div class="stat">' + statK(YEAR_NOW, '급지') + '<div class="v">' +
             (has(s['grade_class']) ? s['grade_class'] : '—') + '</div></div>' +
-        '<div class="stat"><div class="k">' + clsYear + ' 총 학급(특수)</div><div class="v">' +
+        '<div class="stat">' + statK(clsYear, '총 학급(특수)') + '<div class="v">' +
             (clsSum + special) + '<u>학급(' + special + ')</u></div></div>' +
-        '<div class="stat"><div class="k">' + headYear + ' 보직교사</div><div class="v">' +
+        '<div class="stat">' + statK(headYear, '보직교사') + '<div class="v">' +
             (isFinite(head) ? head : '—') + '<u>명</u></div></div>';
 
     // 소수점이 0이면 떼어낸다. 18.0이 아니라 18로 적는다.
@@ -942,11 +948,13 @@ function fillSheet(entry) {
                     (cls[i] === 0 ? '없음' : cls[i]) + '</td>' +
                 '<td class="' + (a ? '' : 'none') + '">' + (a || '—') + '</td></tr>';
     }
-    // 표의 숫자도 어느 해 공시인지 밝힌다. 통계칸과 같은 규칙이다.
+    /* 표의 숫자도 어느 해 공시인지 밝힌다. 다만 연도를 칸마다 붙이면
+       좁은 폰에서 머리글이 쪼개지므로, 표 위에 한 번만 적는다. */
     var gradeYear = f['class_g1'] || f['student_g1'] || YEAR_NOW;
     document.getElementById('sGrades').innerHTML =
-        '<thead><tr><th>학년</th><th>' + gradeYear + ' 학급수</th>' +
-        '<th>' + gradeYear + ' 학급당 평균 학생 수</th></tr></thead>' +
+        '<caption>' + gradeYear + ' 공시</caption>' +
+        '<thead><tr><th>학년</th><th>학급수</th>' +
+        '<th>학급당 평균 학생 수</th></tr></thead>' +
         '<tbody>' + body + '</tbody>';
 
     function row(k, on, v) {
