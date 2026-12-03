@@ -385,43 +385,66 @@ naver.maps.Event.addListener(map, 'idle', function() {
 /* 시트를 닫아도 경로선은 남긴다. 폰에서는 시트가 화면을 거의 덮어서,
    닫은 뒤라야 비로소 길을 볼 수 있기 때문이다.
    지도 빈 곳을 누르는 것은 '그만 보겠다'는 뜻이라 그때 지운다. */
-var justPicked = 0;
+/* 집을 찍을 때 좌표는 네이버가 준 것을 먼저 쓴다. 지도 내부 변환으로 계산해서
+   확대·이동 애니메이션 도중에도 어긋나지 않기 때문이다. */
+var fallbackPick = null;
+
+function cancelFallbackPick() {
+    if (fallbackPick) { clearTimeout(fallbackPick); fallbackPick = null; }
+}
 
 naver.maps.Event.addListener(map, 'click', function(e) {
-    if (pickingHome) { setHome(e.coord); return; }
-    // 아래 탭 받기로 방금 집을 찍었으면, 뒤따라 오는 이 클릭은 흘려보낸다
-    if (Date.now() - justPicked < 600) return;
+    if (pickingHome) {
+        cancelFallbackPick();          // 네이버가 왔으니 아래 예비 경로는 버린다
+        setHome(e.coord);
+        return;
+    }
     closePanels();
     closeSheetByTap();
 });
 
-/* 집을 찍는 동안에는 지도 컨테이너의 탭을 직접 받는다.
-   네이버 지도는 터치 기기로 인식하면 마우스 입력을 흘려보내서, 기기에 따라
-   'click'이 아예 올라오지 않는다. 눌렀는데 아무 일도 안 일어나는 것이
-   가장 나쁘므로, 지도가 주는 좌표를 기다리지 않고 화면 좌표에서 직접 환산한다. */
+/* 예비 경로 — 네이버 지도는 터치 기기로 인식하면 마우스 입력을 흘려보내서,
+   기기에 따라 'click'이 아예 올라오지 않는다. 그러면 눌러도 아무 일이 없다.
+   그래서 탭을 직접 받아 두되, 네이버가 먼저 오면 그쪽에 자리를 내준다.
+   화면 좌표 환산은 지도가 움직이는 중에 어긋날 수 있어 차선이다. */
 (function() {
     var el = document.getElementById('map');
     var down = null;
+    var touching = 0;
 
     el.addEventListener('pointerdown', function(e) {
-        down = { x: e.clientX, y: e.clientY, t: Date.now() };
+        touching++;
+        // 두 손가락 이상이면 확대·축소다. 그 손가락을 집으로 삼으면 안 된다
+        down = (touching === 1 && e.isPrimary)
+            ? { id: e.pointerId, x: e.clientX, y: e.clientY, t: Date.now() }
+            : null;
     }, true);
 
-    el.addEventListener('pointerup', function(e) {
+    function release(e) {
+        touching = Math.max(0, touching - 1);
         var d = down;
+        if (!d || d.id !== e.pointerId) return;
         down = null;
-        if (!pickingHome || !d) return;
-        // 지도를 끌었거나 오래 누른 것은 '여기로 정한다'는 뜻이 아니다
+        if (!pickingHome || e.type !== 'pointerup') return;
+        // 끌었거나 오래 누른 것은 '여기로 정한다'는 뜻이 아니다
         if (Math.abs(e.clientX - d.x) + Math.abs(e.clientY - d.y) > 10) return;
         if (Date.now() - d.t > 700) return;
 
-        var r = el.getBoundingClientRect();
-        var coord = map.getProjection().fromOffsetToCoord(
-            new naver.maps.Point(e.clientX - r.left, e.clientY - r.top));
-        if (!coord) return;
-        justPicked = Date.now();
-        setHome(coord);
-    }, true);
+        var x = e.clientX, y = e.clientY;
+        cancelFallbackPick();
+        // 네이버 click이 올라오는지 잠깐 기다린다. 오면 그쪽이 이긴다
+        fallbackPick = setTimeout(function() {
+            fallbackPick = null;
+            if (!pickingHome) return;
+            var r = el.getBoundingClientRect();
+            var coord = map.getProjection().fromOffsetToCoord(
+                new naver.maps.Point(x - r.left, y - r.top));
+            if (coord) setHome(coord);
+        }, 200);
+    }
+
+    el.addEventListener('pointerup', release, true);
+    el.addEventListener('pointercancel', release, true);
 })();
 
 /* 길게 누르기(longtap)로도 집을 옮길 수 있게 해봤지만, 기기에 따라 지도가
