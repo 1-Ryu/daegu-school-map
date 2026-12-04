@@ -131,7 +131,9 @@ body {
 }
 #filterpanel.show { display: block; }
 .fgroup + .fgroup { margin-top: 18px; }
-.fgroup > h4 { margin: 0 0 9px; font-size: 16px; font-weight: 600; color: var(--text-3); }
+/* 조건 제목은 검은색이다. 회색으로 두면 칩만 눈에 들어와서
+   지금 무엇을 고르고 있는지가 흐려진다. */
+.fgroup > h4 { margin: 0 0 9px; font-size: 16px; font-weight: 700; color: var(--text); }
 .fchips { display: flex; flex-wrap: wrap; gap: 6px; }
 .fchip {
     display: inline-flex; align-items: center; gap: 5px;
