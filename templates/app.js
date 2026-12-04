@@ -22,6 +22,9 @@ var GRADE_TONE = {
     '':   { b: '#C6C0B6', f: '#ffffff' }    // 급지가 없는 국립·사립
 };
 var GRADES = ['가', '나', '다', '라'];
+/* 거를 때는 '급지 없음'도 한 칸으로 센다. 국립·사립·통폐합 예정교가
+   여기 들어간다. 급지가 없다고 검사에서 빼면 늘 지도에 남는다. */
+var GRADE_FILTER = GRADES.concat(['없음']);
 
 function toneFor(g) { return GRADE_TONE[g || ''] || GRADE_TONE['']; }
 
@@ -881,7 +884,7 @@ function fillSheet(entry) {
         // 캠퍼스는 따로 발령이 나지 않는다. 어디로 가야 하는지를 알려준다.
         mv.className = 'movein merge';
         mvNum.innerHTML = '본교 발령';
-        mvNote.textContent = s['campus_of'] + '에서 인사가 납니다';
+        mvNote.textContent = s['campus_of'] + ' 업무분장에 의함';
     } else if (has(s['movein'])) {
         var n = parseInt(s['movein'], 10) || 0;
         mv.className = 'movein ' + (n > 0 ? 'on' : 'zero');
@@ -1284,7 +1287,7 @@ var DISTRICTS = ['동부', '서부', '남부', '달성', '군위'];
    켜져 있는 것이 곧 '보고 있는 것'이라, 처음에는 모두 켜둔다. */
 var DEFAULTS = {
     districts: DISTRICTS.slice(),
-    grades: GRADES.slice(),
+    grades: GRADE_FILTER.slice(),
     minClass: 1,
     research: '미설정',
     ib: '미설정',
@@ -1325,18 +1328,25 @@ function renderChips() {
     '<button class="fchip bd' + (boundaryOn ? ' on' : '') + '" id="boundaryChip" ' +
     'title="지도에 지원청 경계선 표시">구역</button>';
 
-    // 급지 칩은 색 견본을 함께 보여준다. 이것이 곧 마커 색의 범례다.
-    document.getElementById('fGrade').innerHTML = GRADES.map(function(g) {
-        var on = filters.grades.indexOf(g) > -1;
-        return '<button class="fchip grade' + (on ? ' on' : '') + '" data-grade="' + g + '">' +
-               '<i class="sw" style="background:' + toneFor(g).b + '"></i>' + g + '급지</button>';
-    }).join('');
+    /* 급지 칩은 색 견본을 함께 보여준다. 이것이 곧 마커 색의 범례다.
+       '급지 없음'도 칩으로 둔다. 국립·사립·통폐합 예정교는 급지가 없는데,
+       칩이 없으면 급지를 좁혀도 이 학교들만 계속 지도에 남아 있었다. */
+    var allOn = filters.grades.length === GRADE_FILTER.length;
+    document.getElementById('fGrade').innerHTML =
+        '<button class="fchip grade' + (allOn ? ' on' : '') + '" data-grade-all="1">전체</button>' +
+        GRADE_FILTER.map(function(g) {
+            var on = filters.grades.indexOf(g) > -1;
+            var label = g === '없음' ? '급지 없음' : g + '급지';
+            return '<button class="fchip grade' + (on ? ' on' : '') + '" data-grade="' + g + '">' +
+                   '<i class="sw" style="background:' + toneFor(g === '없음' ? '' : g).b + '"></i>' +
+                   label + '</button>';
+        }).join('');
 }
 
 function activeFilterCount() {
     var n = 0;
     if (filters.districts.length !== DISTRICTS.length) n++;
-    if (filters.grades.length !== GRADES.length) n++;
+    if (filters.grades.length !== GRADE_FILTER.length) n++;
     if (filters.minClass > 1) n++;
     if (filters.research !== '미설정') n++;
     if (filters.ib !== '미설정') n++;
@@ -1364,7 +1374,10 @@ filterPanel.addEventListener('click', function(e) {
         else list.push(v);
     }
 
-    if (chip.dataset.grade) {
+    if (chip.dataset.gradeAll) {
+        // '전체'는 켜고 끄는 것이 아니라 한 번에 다 켜는 단추다
+        filters.grades = GRADE_FILTER.slice();
+    } else if (chip.dataset.grade) {
         toggleIn(filters.grades, chip.dataset.grade);
     } else if (chip.dataset.district) {
         toggleIn(filters.districts, chip.dataset.district);
@@ -1406,7 +1419,8 @@ function applyFilters() {
         var isMatch = true;
 
         if (filters.districts.indexOf(String(data['district']).trim()) === -1) isMatch = false;
-        if (has(data['grade_class']) && filters.grades.indexOf(String(data['grade_class']).trim()) === -1) isMatch = false;
+        var gKey = has(data['grade_class']) ? String(data['grade_class']).trim() : '없음';
+        if (filters.grades.indexOf(gKey) === -1) isMatch = false;
 
         var total = parseInt(data['class_total'], 10);
         if (!isNaN(total) && total < filters.minClass) isMatch = false;
