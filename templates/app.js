@@ -877,6 +877,11 @@ function fillSheet(entry) {
         mv.className = 'movein merge';
         mvNum.innerHTML = '해당 없음';
         mvNote.textContent = '';
+    } else if (has(s['campus_of'])) {
+        // 캠퍼스는 따로 발령이 나지 않는다. 어디로 가야 하는지를 알려준다.
+        mv.className = 'movein merge';
+        mvNum.innerHTML = '본교 발령';
+        mvNote.textContent = s['campus_of'] + '에서 인사가 납니다';
     } else if (has(s['movein'])) {
         var n = parseInt(s['movein'], 10) || 0;
         mv.className = 'movein ' + (n > 0 ? 'on' : 'zero');
@@ -968,8 +973,8 @@ function fillSheet(entry) {
     var researchVal = s['research_topic'] +
         (has(s['research_from']) ? '<small>' + span(s['research_from'], s['research_to']) + '</small>' : '');
 
-    var ibVal = String(s['ib_stage']).trim() + '학교' +
-        (has(s['ib_from']) ? '<small>' + s['ib_from'] + '~</small>' : '');
+    // IB 인증 기간은 학교마다 달라 적지 않는다
+    var ibVal = String(s['ib_stage']).trim() + '학교';
 
     var futureVal = (String(s['future_basis']).trim() === 'IB월드'
             ? 'IB 월드학교 자격' : '지정') +

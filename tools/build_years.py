@@ -33,7 +33,7 @@ YEAR_COLS = [
     'future_from', 'future_to', 'future_basis',
     'quota', 'manggi', 'movein',
     'movein_health', 'movein_nutrition', 'movein_library', 'movein_counsel',
-    'merged',
+    'merged', 'campus_of',
 ]
 
 
@@ -143,8 +143,19 @@ ib5_codes = {s(by_short(n)['school_code']) for n in IB_NEW5}
 world_codes = {s(r['school_code']) for r in rows
                if s(r['ib_stage']) == '월드' and '(국립)' not in r['school_name']}
 
+# 분교·캠퍼스 -> 본교. 급지는 본교와 같고 인사도 본교에서 난다.
+nm_of = {s(r['school_code']): s(r['school_name']) for r in rows}
+code_by_name = {s(r['school_name']): s(r['school_code']) for r in rows}
+CAMPUS_OF = {}
+for r in rows:
+    n = s(r['school_name'])
+    m = re.match(r'^(.*초등학교)\s*\S*캠퍼스$', n)
+    if m and m.group(1) in code_by_name:
+        CAMPUS_OF[s(r['school_code'])] = code_by_name[m.group(1)]
+print('캠퍼스 -> 본교:', {nm_of[k]: nm_of[v] for k, v in CAMPUS_OF.items()})
+
 y2027 = []
-stat = {'급지': 0, '연구계속': 0, '연구신규': 0, '미래계속': 0, '미래신규': 0,
+stat = {'급지': 0, '캠퍼스': 0, '연구계속': 0, '연구신규': 0, '미래계속': 0, '미래신규': 0,
         'IB월드미래': 0, '전입': 0, '자료없음': 0, '0명': 0}
 for r in rows:
     code = s(r['school_code'])
@@ -158,6 +169,14 @@ for r in rows:
     if g27:
         o['grade_class'] = g27
         stat['급지'] += 1
+    elif code in CAMPUS_OF:
+        # 캠퍼스는 공문에 따로 안 적히지만 본교와 같은 급지다.
+        # 인사는 본교에서 나므로 전입 인원 자리에 그것을 알린다.
+        main = CAMPUS_OF[code]
+        # 본교의 2027 행은 아직 안 만들어졌을 수 있으니 공문에서 바로 읽는다
+        o['grade_class'] = plan['grade'].get(nm_of[main], '')
+        o['campus_of'] = nm_of[main]
+        stat['캠퍼스'] += 1
 
     # 연구학교 — 2027 지정 발표가 났으므로 규칙대로 가른다.
     # 기간이 끝나면 그냥 종료라 옮기지 않고, 공문의 신규 지정을 더한다.
@@ -175,10 +194,10 @@ for r in rows:
         o['research_to'] = prev['research_to']
         stat['연구계속'] += 1
 
-    # IB — 단계는 유지, 공문 5곳만 시작 연도를 적는다
+    # IB — 단계만 옮긴다. 인증 기간은 학교마다 달라서 적지 않는다.
+    # 공문의 다섯 곳에 2027을 적어봤지만, 그것은 '미래학교가 시작되는 해'지
+    # IB 인증이 시작된 해가 아니었다. 모르는 것을 적지 않는다.
     o['ib_stage'] = prev['ib_stage']
-    if code in ib5_codes:
-        o['ib_from'] = Y27
 
     # 미래학교 — ① 이어짐 ② 2027 신규 지정 ③ IB 월드학교 자격
     #
@@ -194,15 +213,11 @@ for r in rows:
         o['future_from'], o['future_to'] = Y27, 2031
         o['future_basis'] = '지정'
         stat['미래신규'] += 1
-    elif code in ib5_codes:
-        # 공문이 2027.3.1.부터 미래학교라고 이름을 적은 5곳.
-        # 공문이 가장 센 근거라 연구학교 여부를 따지지 않는다.
-        o['future_basis'] = 'IB월드'
-        o['future_from'] = Y27
-        stat['IB월드미래'] += 1
     elif code in world_codes and not o['research_topic']:
-        # 공문에 없는 월드학교는 연구학교를 겸하면 미래학교 점수가
-        # 중복 지급되지 않으므로 붙이지 않는다.
+        # 월드학교 자격으로 받는 미래학교. 연구학교가 미래학교보다 우선이라
+        # 그 해 연구학교인 곳에는 붙이지 않는다.
+        # 기간은 적지 않는다 — IB 인증 기간이 학교마다 다르고, 공문의 다섯
+        # 곳만 2027을 적으면 같은 처지인 네 곳과 표기가 어긋난다.
         o['future_basis'] = 'IB월드'
         stat['IB월드미래'] += 1
 
@@ -283,10 +298,19 @@ chk('공문에 없는 IB월드 자격에는 연구학교가 섞이지 않음',
          if str(o['future_basis']).strip() == 'IB월드'
          and str(o['research_topic']).strip()
          and o['school_code'] not in ib5_codes])
-chk('공문의 IB월드 5곳은 모두 미래학교 2027~',
-    all(any(o['school_code'] == c and str(o['future_basis']).strip() == 'IB월드'
-            and str(o['future_from']).strip() == str(Y27) for o in y2027)
-        for c in ib5_codes))
+# IB 인증 기간은 학교마다 달라서 적지 않는다. 월드학교 자격으로 받는
+# 미래학교도 마찬가지다 — 공문의 다섯 곳에만 연도를 적으면 같은 처지인
+# 네 곳과 표기가 어긋난다.
+chk('IB 인증 기간은 적지 않는다',
+    not [o for o in y2027 if str(o['ib_from']).strip()])
+chk('IB월드 자격 미래학교에는 기간을 적지 않는다',
+    not [o for o in y2027
+         if str(o['future_basis']).strip() == 'IB월드'
+         and (str(o['future_from']).strip() or str(o['future_to']).strip())])
+chk('부계초 캠퍼스 2곳은 본교와 같은 급지, 본교 발령',
+    len([o for o in y2027 if str(o['campus_of']).strip()]) == 2
+    and all(str(o['grade_class']).strip() == '라'
+            for o in y2027 if str(o['campus_of']).strip()))
 chk('2027 연구학교 35 = 이어짐 25 + 신규 10',
     stat['연구계속'] + stat['연구신규'] == 35,
     '이어짐%d 신규%d' % (stat['연구계속'], stat['연구신규']))
