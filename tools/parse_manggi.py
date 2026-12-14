@@ -1,11 +1,15 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
+import os
 """2027.2.28.자 초등학교 만기자 현황 PDF → 학교별 전입가능 인원"""
 import re, csv, io, sys, json
 sys.stdout.reconfigure(encoding='utf-8')
 from pypdf import PdfReader
 
-PDF = r'C:\Users\USER\Downloads\(붙임) 2027.2.28.자 초등학교 만기자 현황.pdf'
-CSV = r'C:\Users\USER\Desktop\daegu-school-map\data\대구초등학교_데이터_좌표완료.csv'
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+PDF = os.path.join(ROOT, 'data', '(붙임) 2027.2.28.자 초등학교 만기자 현황.pdf')
+CSV = os.path.join(ROOT, 'data', '대구초등학교_데이터_좌표완료.csv')
+OUT = os.path.join(HERE, 'movein.json')
 
 # 지원청 교번 교명 + 숫자 12개
 ROW = re.compile(r'^(동부|서부|남부|달성|군위)\s+(\d+)\s+(\S+?)\s+((?:\d+\s+){11}\d+)\s*$')
@@ -86,9 +90,8 @@ for s in missing:
 json.dump([{'school_name': c['school_name'], 'school_code': c['school_code'],
             'movein': r['movein'], 'manggi': r['manggi'], 'jeongwon': r['jeongwon'],
             'etc': r['etc']} for r, c in matched],
-          io.open(r'C:\Users\USER\AppData\Local\Temp\claude\cf98ffb255e3f4c0'
-                  r'\1d36241a-8d6d-4168-887d-6de657aa8884\scratchpad\movein.json',
-                  'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+          io.open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+print('->', OUT)
 
 mv = [r['movein'] for r, _ in matched]
 print('\n전입가능 인원 분포')

@@ -3,19 +3,26 @@
 import csv, io, os, re, json, sys
 sys.stdout.reconfigure(encoding='utf-8')
 
-ROOT = r'C:\Users\USER\Desktop\daegu-school-map'
-SRC = os.path.join(ROOT, r'data\대구초등학교_데이터_좌표완료.csv')
+# 경로는 이 파일 위치에서 구한다. 임시 폴더를 가리키면 그 폴더가 비워질 때
+# 중간 산출물이 사라져서 처음부터 다시 만들어야 한다 — 실제로 한 번 그랬다.
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+SRC = os.path.join(ROOT, 'data', '대구초등학교_데이터_좌표완료.csv')
 DATA = os.path.join(ROOT, 'data')
 YEAR = os.path.join(DATA, 'year')
-SCRATCH = (r'C:\Users\USER\AppData\Local\Temp\claude\cf98ffb255e3f4c0'
-           r'\1d36241a-8d6d-4168-887d-6de657aa8884\scratchpad')
 
-plan = json.load(io.open(os.path.join(SCRATCH, 'plan2027.json'), encoding='utf-8'))
+plan = json.load(io.open(os.path.join(HERE, 'plan2027.json'), encoding='utf-8'))
 # 2027 연구학교 신규 지정 (tools/parse_research2027.py가 만든다)
 research_new = json.load(io.open(
-    os.path.join(ROOT, r'tools\research2027.json'), encoding='utf-8'))
+    os.path.join(HERE, r'research2027.json'), encoding='utf-8'))
+# 공문 뒤에 알려진 추가 지정. 출처가 달라 파일을 갈라 둔다.
+for k, v in json.load(io.open(
+        os.path.join(HERE, r'research2027_extra.json'),
+        encoding='utf-8')).items():
+    if not k.startswith('_'):
+        research_new[k] = v
 movein = {x['school_name']: x for x in
-          json.load(io.open(os.path.join(SCRATCH, 'movein.json'), encoding='utf-8'))}
+          json.load(io.open(os.path.join(HERE, 'movein.json'), encoding='utf-8'))}
 
 rows = list(csv.DictReader(io.open(SRC, encoding='utf-8-sig')))
 assert len(rows) == 233, len(rows)
@@ -33,7 +40,7 @@ YEAR_COLS = [
     'future_from', 'future_to', 'future_basis',
     'quota', 'manggi', 'movein',
     'movein_health', 'movein_nutrition', 'movein_library', 'movein_counsel',
-    'merged', 'campus_of',
+    'merged', 'campus_of', 'suspended',
 ]
 
 
@@ -146,16 +153,33 @@ world_codes = {s(r['school_code']) for r in rows
 # 분교·캠퍼스 -> 본교. 급지는 본교와 같고 인사도 본교에서 난다.
 nm_of = {s(r['school_code']): s(r['school_name']) for r in rows}
 code_by_name = {s(r['school_name']): s(r['school_code']) for r in rows}
+
+# 2027 군위 재편. 이름만 보고는 알 수 없어 손으로 적는다.
+#  - 부계초가 군위초의 캠퍼스가 된다 (이름에 '캠퍼스'가 없으므로 자동 감지 불가)
+#  - 부계초의 분교 둘은 휴교한다 (급지도 본교 연결도 없어진다)
+SUSPENDED = {'대구부계초등학교 고매캠퍼스': Y27,
+             '대구부계초등학교 의흥캠퍼스': Y27}
+CAMPUS_EXTRA = {'대구부계초등학교': '대구군위초등학교'}
+
 CAMPUS_OF = {}
 for r in rows:
     n = s(r['school_name'])
+    if n in SUSPENDED:
+        continue                       # 휴교하는 곳은 본교에 잇지 않는다
+    if n in CAMPUS_EXTRA:
+        CAMPUS_OF[s(r['school_code'])] = code_by_name[CAMPUS_EXTRA[n]]
+        continue
     m = re.match(r'^(.*초등학교)\s*\S*캠퍼스$', n)
     if m and m.group(1) in code_by_name:
         CAMPUS_OF[s(r['school_code'])] = code_by_name[m.group(1)]
+
+SUSPENDED_CODES = {code_by_name[n]: y for n, y in SUSPENDED.items()}
 print('캠퍼스 -> 본교:', {nm_of[k]: nm_of[v] for k, v in CAMPUS_OF.items()})
+print('휴교:', sorted(SUSPENDED))
 
 y2027 = []
-stat = {'급지': 0, '캠퍼스': 0, '연구계속': 0, '연구신규': 0, '미래계속': 0, '미래신규': 0,
+stat = {'급지': 0, '캠퍼스': 0, '휴교': 0,
+        '연구계속': 0, '연구신규': 0, '미래계속': 0, '미래신규': 0,
         'IB월드미래': 0, '전입': 0, '자료없음': 0, '0명': 0}
 for r in rows:
     code = s(r['school_code'])
@@ -166,17 +190,20 @@ for r in rows:
 
     # 급지 — 2027 공문 그대로. 학급·학생·보직은 2027 공시 전이라 비워 둔다
     g27 = plan['grade'].get(name)
-    if g27:
-        o['grade_class'] = g27
-        stat['급지'] += 1
+    if code in SUSPENDED_CODES:
+        # 휴교하는 학교는 급지도 본교 연결도 없다. 지도에서도 회색으로 뺀다.
+        o['suspended'] = SUSPENDED_CODES[code]
+        stat['휴교'] += 1
     elif code in CAMPUS_OF:
-        # 캠퍼스는 공문에 따로 안 적히지만 본교와 같은 급지다.
-        # 인사는 본교에서 나므로 전입 인원 자리에 그것을 알린다.
+        # 캠퍼스는 본교와 같은 급지다. 공문에 제 이름이 적혀 있어도
+        # 본교 것을 따른다 — 인사가 본교에서 나기 때문이다.
         main = CAMPUS_OF[code]
-        # 본교의 2027 행은 아직 안 만들어졌을 수 있으니 공문에서 바로 읽는다
         o['grade_class'] = plan['grade'].get(nm_of[main], '')
         o['campus_of'] = nm_of[main]
         stat['캠퍼스'] += 1
+    elif g27:
+        o['grade_class'] = g27
+        stat['급지'] += 1
 
     # 연구학교 — 2027 지정 발표가 났으므로 규칙대로 가른다.
     # 기간이 끝나면 그냥 종료라 옮기지 않고, 공문의 신규 지정을 더한다.
@@ -286,7 +313,10 @@ for r in rows:
             bad.append(r['school_name'])
 chk('2026 미래학교 기간 길이 = 총 지정연수', not bad, str(bad[:3]))
 
-chk('2027 급지 224곳', stat['급지'] == 224, '실제 %d' % stat['급지'])
+# 공문의 224곳 가운데 하나(부계초)는 캠퍼스로 빠져 본교 급지를 따른다
+chk('2027 급지 224곳 = 직접 223 + 캠퍼스 1',
+    stat['급지'] + stat['캠퍼스'] == 224,
+    '직접%d 캠퍼스%d' % (stat['급지'], stat['캠퍼스']))
 chk('2027 미래학교 53+12+12=77',
     stat['미래계속'] + stat['미래신규'] + stat['IB월드미래'] == 77,
     '계속%d 신규%d IB%d' % (stat['미래계속'], stat['미래신규'], stat['IB월드미래']))
@@ -307,12 +337,20 @@ chk('IB월드 자격 미래학교에는 기간을 적지 않는다',
     not [o for o in y2027
          if str(o['future_basis']).strip() == 'IB월드'
          and (str(o['future_from']).strip() or str(o['future_to']).strip())])
-chk('부계초 캠퍼스 2곳은 본교와 같은 급지, 본교 발령',
-    len([o for o in y2027 if str(o['campus_of']).strip()]) == 2
-    and all(str(o['grade_class']).strip() == '라'
-            for o in y2027 if str(o['campus_of']).strip()))
-chk('2027 연구학교 35 = 이어짐 25 + 신규 10',
-    stat['연구계속'] + stat['연구신규'] == 35,
+# 2027 군위 재편 — 부계초가 군위초의 캠퍼스가 되고 분교 둘은 휴교한다
+chk('캠퍼스는 부계초 1곳, 본교는 군위초',
+    [o for o in y2027 if str(o['campus_of']).strip()] and
+    all(str(o['campus_of']).strip() == '대구군위초등학교'
+        and str(o['grade_class']).strip() == '라'
+        for o in y2027 if str(o['campus_of']).strip()),
+    '캠퍼스 %d곳' % stat['캠퍼스'])
+chk('휴교 2곳은 급지도 본교 연결도 없다',
+    stat['휴교'] == 2
+    and not [o for o in y2027 if str(o['suspended']).strip()
+             and (str(o['grade_class']).strip() or str(o['campus_of']).strip())],
+    '휴교 %d곳' % stat['휴교'])
+chk('2027 연구학교 38 = 이어짐 25 + 신규 13',
+    stat['연구계속'] + stat['연구신규'] == 38,
     '이어짐%d 신규%d' % (stat['연구계속'], stat['연구신규']))
 chk('끝난 연구학교는 2027로 넘어오지 않음',
     not [o for o in y2027

@@ -219,6 +219,18 @@ function has(v) {
     return v !== null && v !== undefined && String(v).trim() !== '' && String(v) !== '-';
 }
 
+/* 통폐합이든 휴교든 '내년에 이 자리로는 갈 수 없다'는 뜻은 같다.
+   마커를 회색으로 빼고 전입 인원을 '해당 없음'으로 두는 처리를 함께 쓴다. */
+function inactive(d) {
+    return has(d['merged']) || has(d['suspended']);
+}
+
+function inactiveBand(d) {
+    if (has(d['merged'])) return d['merged'] + ' 통폐합 예정';
+    if (has(d['suspended'])) return d['suspended'] + ' 휴교';
+    return '';
+}
+
 /* 지정 기간을 연도로 적는다. 끝이 없으면 '2027~'로 열어 둔다.
    한 해짜리는 '2026–2026'이 아니라 '2026'으로 적는다. */
 function span(from, to) {
@@ -784,7 +796,7 @@ function closeSheet() {
     if (selectedEntry) {
         var e = selectedEntry;
         selectedEntry = null;
-        e.marker.setIcon(pinIcon(e.rawData['grade_class'], e.rawData['class_total'], false, has(e.rawData['merged'])));
+        e.marker.setIcon(pinIcon(e.rawData['grade_class'], e.rawData['class_total'], false, inactive(e.rawData)));
         e.marker.setZIndex(50);
     }
 }
@@ -837,9 +849,8 @@ function fillSheet(entry) {
     /* 통폐합 예정교는 학교명보다 먼저 알려야 한다. 희망해도 갈 수 없는 곳이라
        아래 내용을 아무리 읽어도 소용이 없기 때문이다. */
     var mergeBand = document.getElementById('sMerge');
-    if (has(s['merged'])) {
-        mergeBand.innerHTML = s['merged'] + ' 통폐합 예정' +
-            '<em>전보 희망 대상이 아닙니다</em>';
+    if (inactive(s)) {
+        mergeBand.innerHTML = inactiveBand(s) + '<em>전보 희망 대상이 아닙니다</em>';
         mergeBand.hidden = false;
     } else {
         mergeBand.hidden = true;
@@ -873,7 +884,7 @@ function fillSheet(entry) {
     var mvNum = document.getElementById('sMoveInNum');
     var mvNote = document.getElementById('sMoveInNote');
     document.getElementById('sMoveInLab').textContent = YEAR_NOW + '.3.1. 전입 가능 인원';
-    if (has(s['merged'])) {
+    if (inactive(s)) {
         mv.className = 'movein merge';
         mvNum.innerHTML = '해당 없음';
         mvNote.textContent = '';
@@ -1075,11 +1086,11 @@ function fillHistory(s) {
 function selectSchool(entry) {
     if (selectedEntry && selectedEntry !== entry) {
         var p = selectedEntry;
-        p.marker.setIcon(pinIcon(p.rawData['grade_class'], p.rawData['class_total'], false, has(p.rawData['merged'])));
+        p.marker.setIcon(pinIcon(p.rawData['grade_class'], p.rawData['class_total'], false, inactive(p.rawData)));
         p.marker.setZIndex(50);
     }
     selectedEntry = entry;
-    entry.marker.setIcon(pinIcon(entry.rawData['grade_class'], entry.rawData['class_total'], true, has(entry.rawData['merged'])));
+    entry.marker.setIcon(pinIcon(entry.rawData['grade_class'], entry.rawData['class_total'], true, inactive(entry.rawData)));
     entry.marker.setZIndex(200);
 
     closePanels();
@@ -1193,8 +1204,8 @@ fetch(BASE + 'year/index.json', { cache: 'no-store' })
                 position: new naver.maps.LatLng(lat, lng),
                 map: null,
                 icon: pinIcon(school['grade_class'], school['class_total'],
-                              false, has(school['merged'])),
-                zIndex: has(school['merged']) ? 40 : 50
+                              false, inactive(school)),
+                zIndex: inactive(school) ? 40 : 50
             });
 
             var entry = { marker: marker, rawData: school };

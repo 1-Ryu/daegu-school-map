@@ -1,11 +1,14 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 """2027 급지.hwpx -> 학교별 2027 급지 · 근무기간 · 미래학교 · IB월드 · 폐교"""
 import zipfile, sys, io, re, csv, json
+import os
 import xml.etree.ElementTree as ET
 sys.stdout.reconfigure(encoding='utf-8')
 
-SRC = r'C:\Users\USER\Desktop\SchoolMap_Web\2027 급지.hwpx'
-OUR = r'C:\Users\USER\Desktop\daegu-school-map\data\대구초등학교_데이터_좌표완료.csv'
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+SRC = os.path.join(ROOT, 'data', '2027 급지.hwpx')
+OUR = os.path.join(ROOT, 'data', '대구초등학교_데이터_좌표완료.csv')
 GRADES = ('가', '나', '다', '라')
 
 z = zipfile.ZipFile(SRC)
@@ -157,6 +160,6 @@ json.dump({'grade': {k: v[0] for k, v in res.items()},
            'worktime': {'%s|%s' % k: v for k, v in worktime.items()},
            'future': future, 'ibworld': ibworld,
            'up': up, 'down': down},
-          io.open('plan2027.json', 'w', encoding='utf-8'),
+          io.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'plan2027.json'), 'w', encoding='utf-8'),
           ensure_ascii=False, indent=1)
 print('\n-> plan2027.json 저장')
