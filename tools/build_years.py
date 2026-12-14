@@ -23,6 +23,14 @@ for k, v in json.load(io.open(
         research_new[k] = v
 movein = {x['school_name']: x for x in
           json.load(io.open(os.path.join(HERE, 'movein.json'), encoding='utf-8'))}
+# IB 단계 변경 (관심 -> 후보 같은 승격). 공문 파일이 아니라 따로 받은 것이다.
+ib_extra = {k: v for k, v in json.load(io.open(
+    os.path.join(HERE, 'ib2027_extra.json'), encoding='utf-8')).items()
+    if not k.startswith('_')}
+
+# 학교 이름이 바뀌는 경우. 공문·만기자 자료는 옛 이름으로 적혀 있어서
+# 맞추는 일은 옛 이름으로 하고, 화면에 나갈 schools.csv에만 새 이름을 쓴다.
+RENAME = {'대구부계초등학교': '대구군위초등학교 부계캠퍼스'}
 
 rows = list(csv.DictReader(io.open(SRC, encoding='utf-8-sig')))
 assert len(rows) == 233, len(rows)
@@ -79,8 +87,12 @@ with io.open(os.path.join(DATA, 'schools.csv'), 'w', encoding='utf-8',
     w = csv.DictWriter(f, ID_COLS)
     w.writeheader()
     for r in rows:
-        w.writerow({c: s(r[c]) for c in ID_COLS})
+        row = {c: s(r[c]) for c in ID_COLS}
+        row['school_name'] = RENAME.get(row['school_name'], row['school_name'])
+        w.writerow(row)
 print('schools.csv  %d행' % len(rows))
+for a, b in RENAME.items():
+    print('   이름 변경: %s -> %s' % (a, b))
 
 # ── year/2026.csv — 연차를 연도로 바꾼다 ────────────────────────────
 Y26 = 2026
@@ -224,7 +236,7 @@ for r in rows:
     # IB — 단계만 옮긴다. 인증 기간은 학교마다 달라서 적지 않는다.
     # 공문의 다섯 곳에 2027을 적어봤지만, 그것은 '미래학교가 시작되는 해'지
     # IB 인증이 시작된 해가 아니었다. 모르는 것을 적지 않는다.
-    o['ib_stage'] = prev['ib_stage']
+    o['ib_stage'] = ib_extra[code]['stage'] if code in ib_extra else prev['ib_stage']
 
     # 미래학교 — ① 이어짐 ② 2027 신규 지정 ③ IB 월드학교 자격
     #
@@ -317,8 +329,8 @@ chk('2026 미래학교 기간 길이 = 총 지정연수', not bad, str(bad[:3]))
 chk('2027 급지 224곳 = 직접 223 + 캠퍼스 1',
     stat['급지'] + stat['캠퍼스'] == 224,
     '직접%d 캠퍼스%d' % (stat['급지'], stat['캠퍼스']))
-chk('2027 미래학교 53+12+12=77',
-    stat['미래계속'] + stat['미래신규'] + stat['IB월드미래'] == 77,
+chk('2027 미래학교 53+12+11=76',
+    stat['미래계속'] + stat['미래신규'] + stat['IB월드미래'] == 76,
     '계속%d 신규%d IB%d' % (stat['미래계속'], stat['미래신규'], stat['IB월드미래']))
 chk('2026 미래학교 53곳이 모두 2027로 넘어감',
     stat['미래계속'] == sum(1 for o in y2026 if str(o['future_basis']).strip()),
@@ -349,8 +361,8 @@ chk('휴교 2곳은 급지도 본교 연결도 없다',
     and not [o for o in y2027 if str(o['suspended']).strip()
              and (str(o['grade_class']).strip() or str(o['campus_of']).strip())],
     '휴교 %d곳' % stat['휴교'])
-chk('2027 연구학교 38 = 이어짐 25 + 신규 13',
-    stat['연구계속'] + stat['연구신규'] == 38,
+chk('2027 연구학교 44 = 이어짐 25 + 신규 19',
+    stat['연구계속'] + stat['연구신규'] == 44,
     '이어짐%d 신규%d' % (stat['연구계속'], stat['연구신규']))
 chk('끝난 연구학교는 2027로 넘어오지 않음',
     not [o for o in y2027
